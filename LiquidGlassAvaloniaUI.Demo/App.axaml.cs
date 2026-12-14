@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using AvaloniaApplication1.ViewModels;
-using AvaloniaApplication1.Views;
+using LiquidGlassAvaloniaUI.Demo.ViewModels;
+using LiquidGlassAvaloniaUI.Demo.Views;
 
-namespace AvaloniaApplication1;
+namespace LiquidGlassAvaloniaUI.Demo;
 
 public partial class App : Application
 {
@@ -18,22 +18,23 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var viewModel = new StudioViewModel();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainWindowViewModel(),
+                DataContext = viewModel
             };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
         {
             singleView.MainView = new MainView
             {
-                DataContext = new MainWindowViewModel(),
+                DataContext = viewModel
             };
         }
 
         base.OnFrameworkInitializationCompleted();
     }
-
 }

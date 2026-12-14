@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
-namespace AvaloniaApplication1.Views;
+namespace LiquidGlassAvaloniaUI.Demo.Views;
 
 public partial class MainWindow : Window
 {

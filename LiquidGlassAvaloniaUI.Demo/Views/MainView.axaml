@@ -1,1469 +1,730 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="using:LiquidGlassAvaloniaUI"
-             xmlns:views="using:AvaloniaApplication1.Views"
-             xmlns:vm="using:AvaloniaApplication1.ViewModels"
-             x:Class="AvaloniaApplication1.Views.MainView"
-             x:DataType="vm:MainWindowViewModel"
-             Background="#FF0B0C10">
+             xmlns:glass="using:LiquidGlassAvaloniaUI"
+             xmlns:vm="using:LiquidGlassAvaloniaUI.Demo.ViewModels"
+             xmlns:views="using:LiquidGlassAvaloniaUI.Demo.Views"
+             x:Class="LiquidGlassAvaloniaUI.Demo.Views.MainView"
+             x:DataType="vm:StudioViewModel">
 
-	    <Grid>
-	        <Image Source="avares://LiquidGlassAvaloniaUI.Demo/Assets/iClarified-macOS-Tahoe-Default-Light-4K.jpg"
-	               Stretch="UniformToFill"
-	               Opacity="1"
-	               IsVisible="{Binding UseWallpaperBackground}" />
-	        <Image Source="avares://LiquidGlassAvaloniaUI.Demo/Assets/background.jpg"
-	               Stretch="UniformToFill"
-	               Opacity="1"
-	               IsVisible="{Binding UsePhotoBackground}" />
-	        <Border IsVisible="{Binding UseDistortionBackground}">
-	            <Border.Background>
-	                <VisualBrush TileMode="Tile"
-	                             Stretch="Fill"
-	                             AlignmentX="Left"
-	                             AlignmentY="Top"
-	                             DestinationRect="0,0,240,240">
-	                    <VisualBrush.Visual>
-	                        <Grid Width="240"
-	                              Height="240">
-	                            <Rectangle>
-	                                <Rectangle.Fill>
-	                                    <LinearGradientBrush StartPoint="0,0"
-	                                                         EndPoint="1,1">
-	                                        <GradientStop Color="#FF001DFF"
-	                                                      Offset="0" />
-	                                        <GradientStop Color="#FFFF007A"
-	                                                      Offset="0.52" />
-	                                        <GradientStop Color="#FFFF8D28"
-	                                                      Offset="1" />
-	                                    </LinearGradientBrush>
-	                                </Rectangle.Fill>
-	                            </Rectangle>
-	                            <Rectangle Fill="#FF0B0C10"
-	                                       Opacity="0.45" />
+    <UserControl.Styles>
+        <Style Selector="Button.pill">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#D8E2F0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#24FFFFFF" />
+        </Style>
+        <Style Selector="Button.pill.active">
+            <Setter Property="Background" Value="#3CFFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
 
-	                            <Path Data="M0 60 H240 M0 120 H240 M0 180 H240 M60 0 V240 M120 0 V240 M180 0 V240"
-	                                  Stroke="#80FFFFFF"
-	                                  StrokeThickness="1" />
-	                            <Path Data="M0 120 H240 M120 0 V240"
-	                                  Stroke="#E6FFFFFF"
-	                                  StrokeThickness="2" />
-	                            <Path Data="M0 0 L240 240 M240 0 L0 240"
-	                                  Stroke="#40FFFFFF"
-	                                  StrokeThickness="1" />
+        <Style Selector="Button.presetBtn">
+            <Setter Property="Background" Value="#18FFFFFF" />
+            <Setter Property="Foreground" Value="#DCE5F2" />
+            <Setter Property="BorderBrush" Value="#24FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.presetBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2CFFFFFF" />
+        </Style>
+        <Style Selector="Button.presetBtn.active">
+            <Setter Property="Background" Value="#48FFFFFF" />
+            <Setter Property="BorderBrush" Value="#88FFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
 
-	                            <Ellipse Width="24"
-	                                     Height="24"
-	                                     Fill="#FF00E5FF"
-	                                     HorizontalAlignment="Left"
-	                                     VerticalAlignment="Top"
-	                                     Margin="18" />
-	                            <Ellipse Width="24"
-	                                     Height="24"
-	                                     Fill="#FFFF007A"
-	                                     HorizontalAlignment="Right"
-	                                     VerticalAlignment="Top"
-	                                     Margin="18" />
-	                            <Ellipse Width="24"
-	                                     Height="24"
-	                                     Fill="#FFFF8D28"
-	                                     HorizontalAlignment="Left"
-	                                     VerticalAlignment="Bottom"
-	                                     Margin="18" />
-	                            <Ellipse Width="24"
-	                                     Height="24"
-	                                     Fill="#FF00C8A0"
-	                                     HorizontalAlignment="Right"
-	                                     VerticalAlignment="Bottom"
-	                                     Margin="18" />
+        <Style Selector="Button.cardAction">
+            <Setter Property="Background" Value="#68101624" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="BorderBrush" Value="#48FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.cardAction:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#8A101624" />
+        </Style>
 
-	                            <TextBlock Text="DISTORTION"
-	                                       FontSize="24"
-	                                       FontWeight="Black"
-	                                       Foreground="#2AFFFFFF"
-	                                       HorizontalAlignment="Center"
-	                                       VerticalAlignment="Center" />
-	                        </Grid>
-	                    </VisualBrush.Visual>
-	                </VisualBrush>
-	            </Border.Background>
-	        </Border>
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="#88FFFFFF" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
 
-	        <!-- Add color + contrast so the glass distortion reads clearly (less “grey wash”). -->
-	        <Canvas IsHitTestVisible="False"
-	                IsVisible="{Binding ShowColorGlows}">
-	            <TextBlock Text="LIQUID"
-	                       FontSize="180"
-	                       FontWeight="Black"
-	                       Foreground="#18FFFFFF"
-	                       Canvas.Left="28"
-	                       Canvas.Top="40" />
-	            <TextBlock Text="GLASS"
-	                       FontSize="180"
-	                       FontWeight="Black"
-	                       Foreground="#12FFFFFF"
-	                       Canvas.Left="28"
-	                       Canvas.Top="190" />
+        <Style Selector="TextBlock.sec">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#9AB0CE" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Margin" Value="0,12,0,4" />
+        </Style>
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#E6EDF7" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.val">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="#A8B8CE" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Slider.studio">
+            <Setter Property="Margin" Value="0,-2,0,2" />
+        </Style>
+    </UserControl.Styles>
 
-	            <Ellipse Width="760"
-	                     Height="760"
-	                     Canvas.Left="-260"
-	                     Canvas.Top="-320">
-                <Ellipse.Fill>
-                    <RadialGradientBrush Center="0.35,0.35"
-                                         GradientOrigin="0.35,0.35"
-                                         RadiusX="90%"
-                                         RadiusY="90%">
-                        <GradientStop Color="#B30091FF"
-                                      Offset="0" />
-                        <GradientStop Color="#000091FF"
-                                      Offset="1" />
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
+    <Grid>
+        <!-- Full-bleed studio backdrop (wallpapers & calibrated optical test scenes) -->
+        <views:StudioBackdropControl Backdrop="{Binding ActiveBackdrop}"
+                                     ShowTypography="{Binding ShowTypography}" />
 
-            <Ellipse Width="820"
-                     Height="820"
-                     Canvas.Left="640"
-                     Canvas.Top="140">
-                <Ellipse.Fill>
-                    <RadialGradientBrush Center="0.6,0.4"
-                                         GradientOrigin="0.6,0.4"
-                                         RadiusX="95%"
-                                         RadiusY="95%">
-                        <GradientStop Color="#A0FF007A"
-                                      Offset="0" />
-                        <GradientStop Color="#00FF007A"
-                                      Offset="1" />
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
+        <!-- ==================== TAB 1: INTERACTIVE STUDIO PLAYGROUND ==================== -->
+        <Grid IsVisible="{Binding IsStudioTab}">
+            <!-- Shared SDF Liquid Glass Container (supports live smin fusion between shapes) -->
+            <glass:LiquidGlassContainer x:Name="StudioContainer"
+                                        MergeRadius="{Binding MergeRadius}"
+                                        BlurRadius="{Binding BlurRadius}"
+                                        BlurEdge="{Binding BlurEdge}"
+                                        RefractionThickness="{Binding RefractionThickness}"
+                                        RefractionDistance="{Binding RefractionDistance}"
+                                        IndexOfRefraction="{Binding IndexOfRefraction}"
+                                        Dispersion="{Binding Dispersion}"
+                                        Tint="{Binding TintColor}"
+                                        FresnelIntensity="{Binding FresnelIntensity}"
+                                        FresnelRange="{Binding FresnelRange}"
+                                        FresnelHardness="{Binding FresnelHardness}"
+                                        GlareAngle="{Binding GlareAngle}"
+                                        GlareIntensity="{Binding GlareIntensity}"
+                                        GlareRange="{Binding GlareRange}"
+                                        GlareHardness="{Binding GlareHardness}"
+                                        GlareConvergence="{Binding GlareConvergence}"
+                                        GlareOppositeIntensity="{Binding GlareOppositeIntensity}"
+                                        DarkEdgeIntensity="{Binding DarkEdgeIntensity}"
+                                        DarkEdgeWidth="{Binding DarkEdgeWidth}"
+                                        DarkEdgeRange="{Binding DarkEdgeRange}"
+                                        DarkEdgeFade="{Binding DarkEdgeFade}"
+                                        DarkEdgeSoftness="{Binding DarkEdgeSoftness}"
+                                        DarkEdgeLighting="{Binding DarkEdgeLighting}"
+                                        ShadowIntensity="{Binding ShadowIntensity}"
+                                        ShadowExpand="{Binding ShadowExpand}"
+                                        ShadowOffset="{Binding ShadowOffsetVector}">
+                <Grid>
+                    <!-- Primary draggable G2 rounded rectangle (unobstructed pure glass like liquid-glass-studio) -->
+                    <glass:LiquidGlassItem x:Name="PrimaryGlassItem"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="-140,0,140,0"
+                                           Width="{Binding ShapeWidth}"
+                                           Height="{Binding ShapeHeight}"
+                                           CornerRadius="{Binding ShapeCornerRadiusValue}"
+                                           CornerSmoothing="{Binding CornerSmoothing}"
+                                           IsDraggable="True"
+                                           SpringSizeFactor="{Binding SpringSizeFactor}"
+                                           Cursor="Hand" />
 
-            <Ellipse Width="620"
-                     Height="620"
-                     Canvas.Left="40"
-                     Canvas.Top="520">
-                <Ellipse.Fill>
-                    <RadialGradientBrush Center="0.4,0.4"
-                                         GradientOrigin="0.4,0.4"
-                                         RadiusX="90%"
-                                         RadiusY="90%">
-                        <GradientStop Color="#90FF8D28"
-                                      Offset="0" />
-                        <GradientStop Color="#00FF8D28"
-                                      Offset="1" />
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-        </Canvas>
+                    <!-- Secondary draggable circular orb (melts smoothly into primary rect via smin) -->
+                    <glass:LiquidGlassItem x:Name="OrbGlassItem"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="56,-26,-56,26"
+                                           Width="{Binding OrbSize}"
+                                           Height="{Binding OrbSize}"
+                                           IsCircle="True"
+                                           IsDraggable="True"
+                                           IsVisible="{Binding ShowOrb}"
+                                           SpringSizeFactor="{Binding SpringSizeFactor}"
+                                           Cursor="Hand">
+                        <TextBlock Text="+"
+                                   FontSize="28"
+                                   FontWeight="Light"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="#E0FFFFFF"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="8" Color="#60000000" OffsetX="0" OffsetY="1" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </glass:LiquidGlassItem>
 
-        <!-- Soft vignette for text legibility without flattening colors. -->
-        <Rectangle IsVisible="{Binding ShowVignette}">
-            <Rectangle.Fill>
-                <RadialGradientBrush Center="0.5,0.4"
-                                     GradientOrigin="0.5,0.4"
-                                     RadiusX="95%"
-                                     RadiusY="95%">
-                    <GradientStop Color="#00000000"
-                                  Offset="0" />
-                    <GradientStop Color="#4D000000"
-                                  Offset="1" />
-                </RadialGradientBrush>
-            </Rectangle.Fill>
-        </Rectangle>
+                    <!-- Optional third small droplet for 3-body liquid fusion -->
+                    <glass:LiquidGlassItem x:Name="DropletGlassItem"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="-302,74,302,-74"
+                                           Width="72"
+                                           Height="72"
+                                           IsCircle="True"
+                                           IsDraggable="True"
+                                           IsVisible="{Binding ShowDroplet}"
+                                           SpringSizeFactor="{Binding SpringSizeFactor}"
+                                           Cursor="Hand" />
+                </Grid>
+            </glass:LiquidGlassContainer>
 
-        <Grid Margin="24"
-              ColumnDefinitions="*,360"
-              RowDefinitions="Auto,*"
-              ColumnSpacing="20"
-              RowSpacing="16">
+            <!-- Subtle interaction hint -->
+            <TextBlock Text="Drag glass shapes to feel SDF liquid fusion &amp; velocity squash/stretch"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Bottom"
+                       Margin="-140,0,140,76"
+                       FontSize="12"
+                       Foreground="#E0FFFFFF"
+                       IsHitTestVisible="False">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="8" Color="#90000000" OffsetX="0" OffsetY="1" />
+                </TextBlock.Effect>
+            </TextBlock>
 
-            <StackPanel Grid.ColumnSpan="2" Spacing="4">
-                <TextBlock Text="LiquidGlassAvaloniaUI"
-                           FontSize="28"
-                           FontWeight="Bold"
-                           Foreground="White" />
-                <TextBlock Text="Pipeline: shadow → color → blur → lens → gamma → surface → highlight"
-                           FontSize="12"
-                           Foreground="#CCFFFFFF" />
-            </StackPanel>
-
-            <!-- Preview -->
-            <ScrollViewer Grid.Row="1"
-                          Grid.Column="0"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
-                <StackPanel HorizontalAlignment="Center"
-                            Spacing="20"
-                            Margin="0,12,0,24">
-
-                    <local:LiquidGlassSurface x:Name="MainGlass"
-                                              Width="520"
-                                              Height="340"
-                                              CornerRadius="36"
-                                              BackdropZoom="{Binding BackdropZoom}"
-                                              BackdropOffset="{Binding BackdropOffset}"
-                                              RefractionHeight="{Binding RefractionHeight}"
-                                              RefractionAmount="{Binding RefractionAmount}"
-                                              DepthEffect="{Binding DepthEffect}"
-                                              ChromaticAberration="{Binding ChromaticAberration}"
-                                              BlurRadius="{Binding BlurRadius}"
-                                              Vibrancy="{Binding Vibrancy}"
-                                              Brightness="{Binding Brightness}"
-                                              Contrast="{Binding Contrast}"
-                                              ExposureEv="{Binding ExposureEv}"
-                                              GammaPower="{Binding GammaPower}"
-                                              BackdropOpacity="{Binding BackdropOpacity}"
-                                              TintColor="{Binding TintColor}"
-                                              SurfaceColor="{Binding SurfaceColor}"
-                                              ProgressiveBlurEnabled="{Binding ProgressiveBlurEnabled}"
-                                              ProgressiveBlurStart="{Binding ProgressiveBlurStart}"
-                                              ProgressiveBlurEnd="{Binding ProgressiveBlurEnd}"
-                                              ProgressiveTintColor="{Binding ProgressiveTintColor}"
-                                              ProgressiveTintIntensity="{Binding ProgressiveTintIntensity}"
-                                              AdaptiveLuminanceEnabled="{Binding AdaptiveLuminanceEnabled}"
-                                              AdaptiveLuminanceUpdateIntervalMs="{Binding AdaptiveLuminanceUpdateIntervalMs}"
-                                              AdaptiveLuminanceSmoothing="{Binding AdaptiveLuminanceSmoothing}"
-                                              HighlightEnabled="{Binding HighlightEnabled}"
-                                              HighlightWidth="{Binding HighlightWidth}"
-                                              HighlightBlurRadius="{Binding HighlightBlurRadius}"
-                                              HighlightOpacity="{Binding HighlightOpacity}"
-                                              HighlightAngle="{Binding HighlightAngle}"
-                                              HighlightFalloff="{Binding HighlightFalloff}"
-                                              ShadowEnabled="{Binding ShadowEnabled}"
-                                              ShadowRadius="{Binding ShadowRadius}"
-                                              ShadowOffset="{Binding ShadowOffset}"
-                                              ShadowColor="{Binding ShadowColor}"
-                                              ShadowOpacity="{Binding ShadowOpacity}"
-                                              InnerShadowEnabled="{Binding InnerShadowEnabled}"
-                                              InnerShadowRadius="{Binding InnerShadowRadius}"
-                                              InnerShadowOffset="{Binding InnerShadowOffset}"
-                                              InnerShadowColor="{Binding InnerShadowColor}"
-                                              InnerShadowOpacity="{Binding InnerShadowOpacity}">
-                        <Grid Margin="22"
-                              RowDefinitions="Auto,Auto,*,Auto"
-                              ColumnDefinitions="*,Auto"
-                              RowSpacing="10">
-                            <TextBlock Text="Liquid Glass Surface"
-                                       FontSize="18"
-                                       FontWeight="SemiBold"
-                                       Foreground="White" />
-
-                            <Border Grid.Row="0"
-                                    Grid.Column="1"
-                                    CornerRadius="999"
-                                    Background="#30FFFFFF"
-                                    Padding="10,6">
-                                <TextBlock Text="Live"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-                            </Border>
-
-                            <TextBlock Grid.Row="1"
-                                       Grid.ColumnSpan="2"
-                                       Text="Tune parameters on the right to match your target look."
-                                       FontSize="12"
-                                       Foreground="#CCFFFFFF" />
-
-                            <StackPanel Grid.Row="2"
-                                        Grid.ColumnSpan="2"
-                                        Spacing="12">
-                                <Border Height="52"
-                                        CornerRadius="16"
-                                        Background="#22FFFFFF">
-                                    <Grid ColumnDefinitions="Auto,*"
-                                          Margin="14,10">
-                                        <Border Width="28"
-                                                Height="28"
-                                                CornerRadius="8"
-                                                Background="#30FFFFFF" />
-                                        <StackPanel Grid.Column="1" Spacing="4" Margin="12,0,0,0">
-                                            <TextBlock Text="Preview content"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="White" />
-                                            <TextBlock Text="Backdrop should refract near edges and stay crisp inside."
-                                                       FontSize="11"
-                                                       Foreground="#B3FFFFFF" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Border Height="52"
-                                        CornerRadius="16"
-                                        Background="#18FFFFFF">
-                                    <Grid ColumnDefinitions="Auto,*"
-                                          Margin="14,10">
-                                        <Border Width="28"
-                                                Height="28"
-                                                CornerRadius="8"
-                                                Background="#2AFFFFFF" />
-                                        <StackPanel Grid.Column="1" Spacing="4" Margin="12,0,0,0">
-                                            <TextBlock Text="Tint + surface overlays"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="White" />
-                                            <TextBlock Text="Hue blend + alpha fill (tint), plus optional surface color."
-                                                       FontSize="11"
-                                                       Foreground="#B3FFFFFF" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </StackPanel>
-
-                            <StackPanel Grid.Row="3"
-                                        Grid.ColumnSpan="2"
-                                        Orientation="Horizontal"
-                                        Spacing="10"
-                                        HorizontalAlignment="Center">
-                                <local:LiquidGlassInteractiveSurface Width="160"
-                                                                     Height="48"
-                                                                     CornerRadius="999"
-                                                                     RefractionHeight="{Binding RefractionHeight}"
-                                                                     RefractionAmount="{Binding RefractionAmount}"
-                                                                     DepthEffect="{Binding DepthEffect}"
-                                                                     ChromaticAberration="{Binding ChromaticAberration}"
-                                                                     BlurRadius="{Binding BlurRadius}"
-                                                                     Vibrancy="{Binding Vibrancy}"
-                                                                     Brightness="{Binding Brightness}"
-                                                                     Contrast="{Binding Contrast}"
-                                                                     ExposureEv="{Binding ExposureEv}"
-                                                                     GammaPower="{Binding GammaPower}"
-                                                                     BackdropOpacity="{Binding BackdropOpacity}"
-                                                                     TintColor="{Binding TintColor}"
-                                                                     SurfaceColor="{Binding SurfaceColor}"
-                                                                     HighlightEnabled="{Binding HighlightEnabled}"
-                                                                     HighlightWidth="{Binding HighlightWidth}"
-                                                                     HighlightBlurRadius="{Binding HighlightBlurRadius}"
-                                                                     HighlightOpacity="{Binding HighlightOpacity}"
-                                                                     HighlightAngle="{Binding HighlightAngle}"
-                                                                     HighlightFalloff="{Binding HighlightFalloff}"
-                                                                     ShadowEnabled="{Binding ShadowEnabled}"
-                                                                     ShadowRadius="{Binding ShadowRadius}"
-                                                                     ShadowOffset="{Binding ShadowOffset}"
-                                                                     ShadowColor="{Binding ShadowColor}"
-                                                                     ShadowOpacity="{Binding ShadowOpacity}"
-                                                                     InnerShadowEnabled="{Binding InnerShadowEnabled}"
-                                                                     InnerShadowRadius="{Binding InnerShadowRadius}"
-                                                                     InnerShadowOffset="{Binding InnerShadowOffset}"
-                                                                     InnerShadowColor="{Binding InnerShadowColor}"
-                                                                     InnerShadowOpacity="{Binding InnerShadowOpacity}"
-                                                                     IsInteractive="{Binding IsInteractive}"
-                                                                     InteractiveHighlightEnabled="{Binding InteractiveHighlightEnabled}"
-                                                                     InteractiveMaxScaleDip="{Binding InteractiveMaxScaleDip}">
-                                    <Button Background="Transparent"
-                                            BorderThickness="0"
-                                            Padding="0"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Stretch"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            Click="OnPrimaryLiquidButtonClick">
-                                        <TextBlock Text="Liquid Button"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="White" />
-                                    </Button>
-                                </local:LiquidGlassInteractiveSurface>
-
-                                <local:LiquidGlassInteractiveSurface Width="160"
-                                                                     Height="48"
-                                                                     CornerRadius="999"
-                                                                     RefractionHeight="{Binding RefractionHeight}"
-                                                                     RefractionAmount="{Binding RefractionAmount}"
-                                                                     DepthEffect="{Binding DepthEffect}"
-                                                                     ChromaticAberration="{Binding ChromaticAberration}"
-                                                                     BlurRadius="{Binding BlurRadius}"
-                                                                     Vibrancy="{Binding Vibrancy}"
-                                                                     Brightness="{Binding Brightness}"
-                                                                     Contrast="{Binding Contrast}"
-                                                                     ExposureEv="{Binding ExposureEv}"
-                                                                     GammaPower="{Binding GammaPower}"
-                                                                     BackdropOpacity="{Binding BackdropOpacity}"
-                                                                     TintColor="{Binding TintColor}"
-                                                                     SurfaceColor="{Binding SurfaceColor}"
-                                                                     HighlightEnabled="{Binding HighlightEnabled}"
-                                                                     HighlightWidth="{Binding HighlightWidth}"
-                                                                     HighlightBlurRadius="{Binding HighlightBlurRadius}"
-                                                                     HighlightOpacity="{Binding HighlightOpacity}"
-                                                                     HighlightAngle="{Binding HighlightAngle}"
-                                                                     HighlightFalloff="{Binding HighlightFalloff}"
-                                                                     ShadowEnabled="{Binding ShadowEnabled}"
-                                                                     ShadowRadius="{Binding ShadowRadius}"
-                                                                     ShadowOffset="{Binding ShadowOffset}"
-                                                                     ShadowColor="{Binding ShadowColor}"
-                                                                     ShadowOpacity="{Binding ShadowOpacity}"
-                                                                     InnerShadowEnabled="{Binding InnerShadowEnabled}"
-                                                                     InnerShadowRadius="{Binding InnerShadowRadius}"
-                                                                     InnerShadowOffset="{Binding InnerShadowOffset}"
-                                                                     InnerShadowColor="{Binding InnerShadowColor}"
-                                                                     InnerShadowOpacity="{Binding InnerShadowOpacity}"
-                                                                     IsInteractive="{Binding IsInteractive}"
-                                                                     InteractiveHighlightEnabled="{Binding InteractiveHighlightEnabled}"
-                                                                     InteractiveMaxScaleDip="{Binding InteractiveMaxScaleDip}">
-                                    <Button Background="Transparent"
-                                            BorderThickness="0"
-                                            Padding="0"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Stretch"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            Click="OnSecondaryLiquidButtonClick">
-                                        <TextBlock Text="Secondary"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="White" />
-                                    </Button>
-                                </local:LiquidGlassInteractiveSurface>
-                            </StackPanel>
-                        </Grid>
-                    </local:LiquidGlassSurface>
-
-                    <Border Background="#1AFFFFFF"
-                            CornerRadius="14"
-                            Padding="14">
+            <!-- Collapsible Live Optical Inspector Sidebar -->
+            <glass:LiquidGlassSurface HorizontalAlignment="Right"
+                                      VerticalAlignment="Stretch"
+                                      Width="334"
+                                      Margin="0,72,18,18"
+                                      CornerRadius="26"
+                                      Preset="Dark"
+                                      BlurRadius="26"
+                                      Tint="#9410141D"
+                                      IsVisible="{Binding IsInspectorOpen}">
+                <Grid RowDefinitions="*,Auto">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Margin="0,8,5,4"
+                                  Padding="18,8,14,10">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Defaults"
-                                       FontSize="13"
+                            <!-- Presets -->
+                            <TextBlock Classes="sec" Text="PRESETS" Margin="0,2,0,4" />
+                            <UniformGrid Columns="3" Rows="2" ColumnSpacing="6" RowSpacing="6">
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetClear}" Content="Clear" Tag="Clear" Click="OnPresetClick" />
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetRegular}" Content="Regular" Tag="Regular" Click="OnPresetClick" />
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetFrosted}" Content="Frosted" Tag="Frosted" Click="OnPresetClick" />
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetDark}" Content="Dark" Tag="Dark" Click="OnPresetClick" />
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetLens}" Content="Lens" Tag="Lens" Click="OnPresetClick" />
+                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetSubtle}" Content="Subtle" Tag="Subtle" Click="OnPresetClick" />
+                            </UniformGrid>
+
+                            <!-- Shape & Liquid Fusion -->
+                            <TextBlock Classes="sec" Text="SHAPE &amp; LIQUID FUSION" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Width" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeWidth, StringFormat='{}{0:0} px'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="100" Maximum="460" Value="{Binding ShapeWidth}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Height" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeHeight, StringFormat='{}{0:0} px'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="64" Maximum="320" Value="{Binding ShapeHeight}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Corner Radius" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeCornerRadius, StringFormat='{}{0:0} px'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="120" Value="{Binding ShapeCornerRadius}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="G² Corner Smoothing" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding CornerSmoothing, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="1" Value="{Binding CornerSmoothing}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="SDF Merge Radius (smin)" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding MergeRadius, StringFormat='{}{0:0} px'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="90" Value="{Binding MergeRadius}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Spring Velocity Stretch" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding SpringSizeFactor, StringFormat='{}{0:0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="35" Value="{Binding SpringSizeFactor}" />
+
+                            <Grid ColumnDefinitions="*,*" Margin="0,4,0,2">
+                                <CheckBox Content="Orb (+)" IsChecked="{Binding ShowOrb}" FontSize="12" />
+                                <CheckBox Grid.Column="1" Content="3rd Droplet" IsChecked="{Binding ShowDroplet}" FontSize="12" />
+                            </Grid>
+
+                            <!-- Optics & Material -->
+                            <TextBlock Classes="sec" Text="OPTICS &amp; MATERIAL" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Blur Radius" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding BlurRadius, StringFormat='{}{0:0.0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding BlurRadius}" />
+
+                            <CheckBox Content="Blur Edge (uncheck for sharp optical meniscus)"
+                                      IsChecked="{Binding BlurEdge}"
+                                      FontSize="11.5"
+                                      Margin="0,0,0,4" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Refraction Thickness" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionThickness, StringFormat='{}{0:0.0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding RefractionThickness}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Refraction Distance" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionDistance, StringFormat='{}{0:0.000}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="0.16" Value="{Binding RefractionDistance}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Index of Refraction (IOR)" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding IndexOfRefraction, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="1.01" Maximum="2.80" Value="{Binding IndexOfRefraction}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="RGB Dispersion" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding Dispersion, StringFormat='{}{0:0.0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="30" Value="{Binding Dispersion}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Tint Opacity" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding TintAlpha, StringFormat='{}{0:0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="180" Value="{Binding TintAlpha}" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,4">
+                                <Button Classes="swatch" Background="#20FFFFFF" ToolTip.Tip="Clear" Tag="Clear" Click="OnTintSwatchClick" />
+                                <Button Classes="swatch" Background="#E6FFFFFF" ToolTip.Tip="Frost White" Tag="White" Click="OnTintSwatchClick" />
+                                <Button Classes="swatch" Background="#FF141822" ToolTip.Tip="Smoked Dark" Tag="Dark" Click="OnTintSwatchClick" />
+                                <Button Classes="swatch" Background="#FF3898FF" ToolTip.Tip="Ocean Blue" Tag="Blue" Click="OnTintSwatchClick" />
+                                <Button Classes="swatch" Background="#FFFF5E8A" ToolTip.Tip="Rose Quartz" Tag="Rose" Click="OnTintSwatchClick" />
+                            </StackPanel>
+
+                            <!-- Specular Glare & Fresnel -->
+                            <TextBlock Classes="sec" Text="FRESNEL &amp; CIE LCH GLARE" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Glare Angle" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareAngle, StringFormat='{}{0:0}°'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="-180" Maximum="180" Value="{Binding GlareAngle}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Glare Intensity" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareIntensity, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="1.6" Value="{Binding GlareIntensity}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Glare Range" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareRange, StringFormat='{}{0:0}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="5" Maximum="80" Value="{Binding GlareRange}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Glare Convergence" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareConvergence, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="1" Value="{Binding GlareConvergence}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Fresnel Intensity" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding FresnelIntensity, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="1.0" Value="{Binding FresnelIntensity}" />
+
+                            <!-- Dark Edge & Shadow -->
+                            <TextBlock Classes="sec" Text="DARK EDGE &amp; CAST SHADOW" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Dark Edge Intensity" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding DarkEdgeIntensity, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="1.0" Value="{Binding DarkEdgeIntensity}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Shadow Intensity" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowIntensity, StringFormat='{}{0:0.00}'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="0.6" Value="{Binding ShadowIntensity}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="lbl" Text="Shadow Expand" />
+                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowExpand, StringFormat='{}{0:0} px'}" />
+                            </Grid>
+                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding ShadowExpand}" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Telemetry Footer -->
+                    <Border Grid.Row="1"
+                            BorderBrush="#22FFFFFF"
+                            BorderThickness="0,1,0,0"
+                            Padding="18,10,18,12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding TelemetryHeadline}"
+                                       FontSize="12"
                                        FontWeight="SemiBold"
-                                       Foreground="White" />
-                            <TextBlock Text="Vibrancy=1.5 · Blur=2 · Lens=12/24 · Shadow=24@(0,4) · Highlight=0.5/0.25@45°"
-                                       FontSize="11"
-                                       Foreground="#B3FFFFFF"
-                                       TextWrapping="Wrap" />
+                                       Foreground="#F0F5FF" />
+                            <TextBlock Text="{Binding TelemetryDetail}"
+                                       FontSize="10.5"
+                                       Foreground="#9DB0CA" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </ScrollViewer>
+                </Grid>
+            </glass:LiquidGlassSurface>
+        </Grid>
 
-	            <!-- Controls -->
-	            <local:LiquidGlassSurface Grid.Row="1"
-	                                      Grid.Column="1"
-	                                      CornerRadius="18"
-	                                      RefractionHeight="0"
-	                                      RefractionAmount="0"
-	                                      BlurRadius="18"
-	                                      Vibrancy="1.2"
-	                                      Brightness="0.08"
-	                                      Contrast="1"
-	                                      ExposureEv="0"
-	                                      GammaPower="1"
-	                                      BackdropOpacity="0.92"
-	                                      SurfaceColor="#10000000"
-	                                      HighlightEnabled="True"
-	                                      HighlightWidth="0.35"
-	                                      HighlightBlurRadius="0.35"
-	                                      HighlightOpacity="0.35"
-	                                      HighlightAngle="60"
-	                                      HighlightFalloff="1.2"
-	                                      ShadowEnabled="True"
-	                                      ShadowRadius="26"
-	                                      ShadowOffset="0,10"
-	                                      ShadowColor="#66000000"
-	                                      ShadowOpacity="1">
-	                <ScrollViewer Padding="16"
-	                              HorizontalScrollBarVisibility="Disabled"
-	                              VerticalScrollBarVisibility="Auto">
-	                    <StackPanel Spacing="12">
-	                        <TextBlock Text="Controls"
-	                                   FontSize="16"
-	                                   FontWeight="Bold"
-	                                   Foreground="White" />
+        <!-- ==================== TAB 2: APPLE LIQUID GLASS UI SHOWCASE ==================== -->
+        <Grid IsVisible="{Binding IsShowcaseTab}">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="28">
 
-	                        <Border Background="#12FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-	                            <StackPanel Spacing="10">
-	                                <TextBlock Text="Presets"
-	                                           FontSize="13"
-	                                           FontWeight="SemiBold"
-	                                           Foreground="White" />
-		                                <WrapPanel ItemSpacing="8" LineSpacing="8">
-		                                    <Button Content="Showcase"
-		                                            Click="OnPresetShowcaseClick" />
-			                                    <Button Content="Defaults"
-			                                            Click="OnPresetDefaultsClick" />
-		                                    <Button Content="Magnifier"
-		                                            Click="OnPresetMagnifierClick" />
-		                                    <Button Content="Distortion"
-		                                            Click="OnPresetDistortionClick" />
-		                                    <Button Content="Progressive"
-		                                            Click="OnPresetProgressiveClick" />
-		                                    <Button Content="Adaptive"
-		                                            Click="OnPresetAdaptiveClick" />
-		                                </WrapPanel>
-	                            </StackPanel>
-	                        </Border>
+                <!-- Stacked Glass-over-Glass Hero Composition -->
+                <Grid Width="640" Height="270" ClipToBounds="False">
+                    <glass:LiquidGlassSurface Width="520"
+                                              Height="226"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Bottom"
+                                              CornerRadius="38"
+                                              Preset="Frosted"
+                                              Tint="#58121826"
+                                              Padding="32,26">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="10" Height="10" CornerRadius="5" Background="#34C759" VerticalAlignment="Center" />
+                                <TextBlock Text="LIQUID GLASS v2"
+                                           FontSize="11.5"
+                                           FontWeight="Bold"
+                                           LetterSpacing="1.4"
+                                           Foreground="#C8FFFFFF" />
+                            </StackPanel>
 
-	                        <Border Background="#12FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-	                            <StackPanel Spacing="10">
-	                                <TextBlock Text="Scene"
-	                                           FontSize="13"
-	                                           FontWeight="SemiBold"
-	                                           Foreground="White" />
-		                                <ComboBox SelectedIndex="{Binding BackgroundIndex}"
-		                                          Width="220">
-		                                    <ComboBoxItem Content="Wallpaper" />
-		                                    <ComboBoxItem Content="Photo" />
-		                                    <ComboBoxItem Content="Distortion (通透)" />
-		                                </ComboBox>
-		                                <StackPanel Orientation="Horizontal" Spacing="14">
-		                                    <CheckBox Content="Glows"
-		                                              IsChecked="{Binding ShowColorGlows}"
-		                                              Foreground="White" />
-	                                    <CheckBox Content="Vignette"
-	                                              IsChecked="{Binding ShowVignette}"
-	                                              Foreground="White" />
-	                                </StackPanel>
-	                            </StackPanel>
-	                        </Border>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="6">
+                                <TextBlock Text="Optical Precision"
+                                           FontSize="32"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFFFF">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect BlurRadius="10" Color="#44000000" OffsetX="0" OffsetY="1" />
+                                    </TextBlock.Effect>
+                                </TextBlock>
+                                <TextBlock Text="True G² continuous curvature, Snell refraction, 3-tap dispersion, CIE D65 LCH specular glare, and zero-lag stacked glass."
+                                           FontSize="13.5"
+                                           TextWrapping="Wrap"
+                                           Foreground="#E8F0FF" />
+                            </StackPanel>
 
-	                        <Grid ColumnDefinitions="150,*,70"
-	                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
-	                              RowSpacing="10"
-                              ColumnSpacing="10">
-                            <TextBlock Grid.Row="0"
-                                       Grid.Column="0"
-                                       Text="RefractionHeight"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="0"
-                                    Grid.Column="1"
-                                    Minimum="0"
-                                    Maximum="30"
-                                    Value="{Binding RefractionHeight}" />
-                            <TextBlock Grid.Row="0"
-                                       Grid.Column="2"
-                                       Text="{Binding RefractionHeight, StringFormat='{}{0:F1}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="1"
-                                       Grid.Column="0"
-                                       Text="RefractionAmount"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="1"
-                                    Grid.Column="1"
-                                    Minimum="0"
-                                    Maximum="60"
-                                    Value="{Binding RefractionAmount}" />
-                            <TextBlock Grid.Row="1"
-                                       Grid.Column="2"
-                                       Text="{Binding RefractionAmount, StringFormat='{}{0:F0}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="2"
-                                       Grid.Column="0"
-                                       Text="Blur"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="2"
-                                    Grid.Column="1"
-                                    Minimum="0"
-                                    Maximum="32"
-                                    Value="{Binding BlurRadius}" />
-                            <TextBlock Grid.Row="2"
-                                       Grid.Column="2"
-                                       Text="{Binding BlurRadius, StringFormat='{}{0:F1}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="3"
-                                       Grid.Column="0"
-                                       Text="Saturation"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="3"
-                                    Grid.Column="1"
-                                    Minimum="0.5"
-                                    Maximum="2.5"
-                                    Value="{Binding Vibrancy}" />
-                            <TextBlock Grid.Row="3"
-                                       Grid.Column="2"
-                                       Text="{Binding Vibrancy, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="4"
-                                       Grid.Column="0"
-                                       Text="Brightness"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="4"
-                                    Grid.Column="1"
-                                    Minimum="-0.5"
-                                    Maximum="0.5"
-                                    Value="{Binding Brightness}" />
-                            <TextBlock Grid.Row="4"
-                                       Grid.Column="2"
-                                       Text="{Binding Brightness, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="5"
-                                       Grid.Column="0"
-                                       Text="Contrast"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="5"
-                                    Grid.Column="1"
-                                    Minimum="0"
-                                    Maximum="2"
-                                    Value="{Binding Contrast}" />
-                            <TextBlock Grid.Row="5"
-                                       Grid.Column="2"
-                                       Text="{Binding Contrast, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="6"
-                                       Grid.Column="0"
-                                       Text="Exposure (EV)"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="6"
-                                    Grid.Column="1"
-                                    Minimum="-2"
-                                    Maximum="2"
-                                    Value="{Binding ExposureEv}" />
-                            <TextBlock Grid.Row="6"
-                                       Grid.Column="2"
-                                       Text="{Binding ExposureEv, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="7"
-                                       Grid.Column="0"
-                                       Text="Gamma"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="7"
-                                    Grid.Column="1"
-                                    Minimum="0.5"
-                                    Maximum="2.5"
-                                    Value="{Binding GammaPower}" />
-                            <TextBlock Grid.Row="7"
-                                       Grid.Column="2"
-                                       Text="{Binding GammaPower, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
-
-                            <TextBlock Grid.Row="8"
-                                       Grid.Column="0"
-                                       Text="BackdropOpacity"
-                                       Foreground="White"
-                                       VerticalAlignment="Center" />
-                            <Slider Grid.Row="8"
-                                    Grid.Column="1"
-                                    Minimum="0"
-                                    Maximum="1"
-                                    Value="{Binding BackdropOpacity}" />
-                            <TextBlock Grid.Row="8"
-                                       Grid.Column="2"
-                                       Text="{Binding BackdropOpacity, StringFormat='{}{0:F2}'}"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Right" />
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16">
+                                <TextBlock Text="IOR 1.40" FontSize="12" FontWeight="SemiBold" Foreground="#C8FFFFFF" />
+                                <TextBlock Text="·" Foreground="#88FFFFFF" />
+                                <TextBlock Text="Zero-Copy GPU" FontSize="12" FontWeight="SemiBold" Foreground="#C8FFFFFF" />
+                                <TextBlock Text="·" Foreground="#88FFFFFF" />
+                                <TextBlock Text="Avalonia 12.2" FontSize="12" FontWeight="SemiBold" Foreground="#C8FFFFFF" />
+                            </StackPanel>
                         </Grid>
+                    </glass:LiquidGlassSurface>
 
-	                        <StackPanel Spacing="8">
-	                            <CheckBox Content="DepthEffect"
-	                                      IsChecked="{Binding DepthEffect}"
-	                                      Foreground="White" />
-	                            <CheckBox Content="ChromaticAberration"
-	                                      IsChecked="{Binding ChromaticAberration}"
-	                                      Foreground="White" />
-	                        </StackPanel>
-
-	                        <Border Background="#26FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-	                            <StackPanel Spacing="10">
-	                                <TextBlock Text="Backdrop Transform (Magnifier)"
-	                                           FontSize="13"
-	                                           FontWeight="SemiBold"
-	                                           Foreground="White" />
-
-	                                <Grid ColumnDefinitions="120,*,70"
-	                                      RowDefinitions="Auto,Auto,Auto"
-	                                      ColumnSpacing="10"
-	                                      RowSpacing="10">
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="0"
-	                                               Text="Zoom"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="0"
-	                                            Grid.Column="1"
-	                                            Minimum="0.5"
-	                                            Maximum="3"
-	                                            Value="{Binding BackdropZoom}" />
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="2"
-	                                               Text="{Binding BackdropZoom, StringFormat='{}{0:F2}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="0"
-	                                               Text="OffsetX"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="1"
-	                                            Grid.Column="1"
-	                                            Minimum="-200"
-	                                            Maximum="200"
-	                                            Value="{Binding BackdropOffsetX}" />
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="2"
-	                                               Text="{Binding BackdropOffsetX, StringFormat='{}{0:F0}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-
-	                                    <TextBlock Grid.Row="2"
-	                                               Grid.Column="0"
-	                                               Text="OffsetY"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="2"
-	                                            Grid.Column="1"
-	                                            Minimum="-200"
-	                                            Maximum="200"
-	                                            Value="{Binding BackdropOffsetY}" />
-	                                    <TextBlock Grid.Row="2"
-	                                               Grid.Column="2"
-	                                               Text="{Binding BackdropOffsetY, StringFormat='{}{0:F0}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-	                                </Grid>
-	                            </StackPanel>
-	                        </Border>
-
-	                        <Border Background="#26FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-	                            <StackPanel Spacing="10">
-	                                <TextBlock Text="Progressive Blur"
-	                                           FontSize="13"
-	                                           FontWeight="SemiBold"
-	                                           Foreground="White" />
-
-	                                <CheckBox Content="Enabled"
-	                                          IsChecked="{Binding ProgressiveBlurEnabled}"
-	                                          Foreground="White" />
-
-	                                <Grid ColumnDefinitions="120,*,70"
-	                                      RowDefinitions="Auto,Auto,Auto"
-	                                      ColumnSpacing="10"
-	                                      RowSpacing="10">
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="0"
-	                                               Text="Start"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="0"
-	                                            Grid.Column="1"
-	                                            Minimum="0"
-	                                            Maximum="1"
-	                                            Value="{Binding ProgressiveBlurStart}" />
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="2"
-	                                               Text="{Binding ProgressiveBlurStart, StringFormat='{}{0:F2}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="0"
-	                                               Text="End"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="1"
-	                                            Grid.Column="1"
-	                                            Minimum="0"
-	                                            Maximum="1"
-	                                            Value="{Binding ProgressiveBlurEnd}" />
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="2"
-	                                               Text="{Binding ProgressiveBlurEnd, StringFormat='{}{0:F2}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-
-	                                    <TextBlock Grid.Row="2"
-	                                               Grid.Column="0"
-	                                               Text="TintMix"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="2"
-	                                            Grid.Column="1"
-	                                            Minimum="0"
-	                                            Maximum="1"
-	                                            Value="{Binding ProgressiveTintIntensity}" />
-	                                    <TextBlock Grid.Row="2"
-	                                               Grid.Column="2"
-	                                               Text="{Binding ProgressiveTintIntensity, StringFormat='{}{0:F2}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-	                                </Grid>
-
-	                                <StackPanel Orientation="Horizontal" Spacing="10">
-	                                    <CheckBox Content="Tint"
-	                                              IsChecked="{Binding EnableProgressiveTint}"
-	                                              Foreground="White" />
-	                                    <ComboBox SelectedIndex="{Binding ProgressiveTintPresetIndex}"
-	                                              IsEnabled="{Binding EnableProgressiveTint}"
-	                                              Width="140">
-	                                        <ComboBoxItem Content="White" />
-	                                        <ComboBoxItem Content="#808080" />
-	                                    </ComboBox>
-	                                </StackPanel>
-	                            </StackPanel>
-	                        </Border>
-
-	                        <Border Background="#26FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-	                            <StackPanel Spacing="10">
-	                                <TextBlock Text="Adaptive Luminance"
-	                                           FontSize="13"
-	                                           FontWeight="SemiBold"
-	                                           Foreground="White" />
-
-	                                <CheckBox Content="Enabled (overrides brightness/contrast/blur)"
-	                                          IsChecked="{Binding AdaptiveLuminanceEnabled}"
-	                                          Foreground="White" />
-
-	                                <TextBlock Text="{Binding ElementName=MainGlass, Path=AdaptiveLuminance, StringFormat='Luminance: {0:F2}'}"
-	                                           Foreground="#B3FFFFFF" />
-
-	                                <Grid ColumnDefinitions="120,*,70"
-	                                      RowDefinitions="Auto,Auto"
-	                                      ColumnSpacing="10"
-	                                      RowSpacing="10">
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="0"
-	                                               Text="Interval (ms)"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="0"
-	                                            Grid.Column="1"
-	                                            Minimum="50"
-	                                            Maximum="1000"
-	                                            Value="{Binding AdaptiveLuminanceUpdateIntervalMs}" />
-	                                    <TextBlock Grid.Row="0"
-	                                               Grid.Column="2"
-	                                               Text="{Binding AdaptiveLuminanceUpdateIntervalMs, StringFormat='{}{0:F0}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="0"
-	                                               Text="Smoothing"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center" />
-	                                    <Slider Grid.Row="1"
-	                                            Grid.Column="1"
-	                                            Minimum="0.05"
-	                                            Maximum="1"
-	                                            Value="{Binding AdaptiveLuminanceSmoothing}" />
-	                                    <TextBlock Grid.Row="1"
-	                                               Grid.Column="2"
-	                                               Text="{Binding AdaptiveLuminanceSmoothing, StringFormat='{}{0:F2}'}"
-	                                               Foreground="White"
-	                                               VerticalAlignment="Center"
-	                                               HorizontalAlignment="Right" />
-	                                </Grid>
-	                            </StackPanel>
-	                        </Border>
-
-	                        <Border Background="#26FFFFFF"
-	                                CornerRadius="12"
-	                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Highlight"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding HighlightEnabled}"
-                                          Foreground="White" />
-
-                                <Grid ColumnDefinitions="120,*,70"
-                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                                      ColumnSpacing="10"
-                                      RowSpacing="10">
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="0"
-                                               Text="Opacity"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="0"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="1"
-                                            Value="{Binding HighlightOpacity}" />
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="2"
-                                               Text="{Binding HighlightOpacity, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="0"
-                                               Text="Width"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="1"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="6"
-                                            Value="{Binding HighlightWidth}" />
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="2"
-                                               Text="{Binding HighlightWidth, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="0"
-                                               Text="Blur"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="2"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="6"
-                                            Value="{Binding HighlightBlurRadius}" />
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="2"
-                                               Text="{Binding HighlightBlurRadius, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="0"
-                                               Text="Angle"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="3"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="360"
-                                            Value="{Binding HighlightAngle}" />
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="2"
-                                               Text="{Binding HighlightAngle, StringFormat='{}{0:F0}°'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="4"
-                                               Grid.Column="0"
-                                               Text="Falloff"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="4"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="4"
-                                            Value="{Binding HighlightFalloff}" />
-                                    <TextBlock Grid.Row="4"
-                                               Grid.Column="2"
-                                               Text="{Binding HighlightFalloff, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="#26FFFFFF"
-                                CornerRadius="12"
-                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Shadow"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding ShadowEnabled}"
-                                          Foreground="White" />
-
-                                <Grid ColumnDefinitions="120,*,70"
-                                      RowDefinitions="Auto,Auto,Auto,Auto"
-                                      ColumnSpacing="10"
-                                      RowSpacing="10">
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="0"
-                                               Text="Radius"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="0"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="64"
-                                            Value="{Binding ShadowRadius}" />
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="2"
-                                               Text="{Binding ShadowRadius, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="0"
-                                               Text="OffsetX"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="1"
-                                            Grid.Column="1"
-                                            Minimum="-32"
-                                            Maximum="32"
-                                            Value="{Binding ShadowOffsetX}" />
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="2"
-                                               Text="{Binding ShadowOffsetX, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="0"
-                                               Text="OffsetY"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="2"
-                                            Grid.Column="1"
-                                            Minimum="-32"
-                                            Maximum="64"
-                                            Value="{Binding ShadowOffsetY}" />
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="2"
-                                               Text="{Binding ShadowOffsetY, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="0"
-                                               Text="Opacity"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="3"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="1"
-                                            Value="{Binding ShadowOpacity}" />
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="2"
-                                               Text="{Binding ShadowOpacity, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="#26FFFFFF"
-                                CornerRadius="12"
-                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Inner Shadow"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding InnerShadowEnabled}"
-                                          Foreground="White" />
-
-                                <Grid ColumnDefinitions="120,*,70"
-                                      RowDefinitions="Auto,Auto,Auto,Auto"
-                                      ColumnSpacing="10"
-                                      RowSpacing="10">
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="0"
-                                               Text="Radius"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="0"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="64"
-                                            Value="{Binding InnerShadowRadius}" />
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="2"
-                                               Text="{Binding InnerShadowRadius, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="0"
-                                               Text="OffsetX"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="1"
-                                            Grid.Column="1"
-                                            Minimum="-32"
-                                            Maximum="32"
-                                            Value="{Binding InnerShadowOffsetX}" />
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="2"
-                                               Text="{Binding InnerShadowOffsetX, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="0"
-                                               Text="OffsetY"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="2"
-                                            Grid.Column="1"
-                                            Minimum="-32"
-                                            Maximum="64"
-                                            Value="{Binding InnerShadowOffsetY}" />
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="2"
-                                               Text="{Binding InnerShadowOffsetY, StringFormat='{}{0:F0}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="0"
-                                               Text="Opacity"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Row="3"
-                                            Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="1"
-                                            Value="{Binding InnerShadowOpacity}" />
-                                    <TextBlock Grid.Row="3"
-                                               Grid.Column="2"
-                                               Text="{Binding InnerShadowOpacity, StringFormat='{}{0:F2}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="#26FFFFFF"
-                                CornerRadius="12"
-                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Interactive"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding IsInteractive}"
-                                          Foreground="White" />
-
-                                <CheckBox Content="Interactive highlight"
-                                          IsChecked="{Binding InteractiveHighlightEnabled}"
-                                          Foreground="White" />
-
-                                <Grid ColumnDefinitions="120,*,70"
-                                      RowDefinitions="Auto"
-                                      ColumnSpacing="10">
-                                    <TextBlock Grid.Column="0"
-                                               Text="MaxScale (DIP)"
-                                               Foreground="White"
-                                               VerticalAlignment="Center" />
-                                    <Slider Grid.Column="1"
-                                            Minimum="0"
-                                            Maximum="12"
-                                            Value="{Binding InteractiveMaxScaleDip}" />
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding InteractiveMaxScaleDip, StringFormat='{}{0:F1}'}"
-                                               Foreground="White"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="#26FFFFFF"
-                                CornerRadius="12"
-                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Tint"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding EnableTint}"
-                                          Foreground="White" />
-
-                                <ComboBox SelectedIndex="{Binding TintPresetIndex}"
-                                          IsEnabled="{Binding EnableTint}">
-                                    <ComboBoxItem Content="Blue" />
-                                    <ComboBoxItem Content="Pink" />
-                                    <ComboBoxItem Content="Teal" />
-                                    <ComboBoxItem Content="Amber" />
-                                </ComboBox>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="#26FFFFFF"
-                                CornerRadius="12"
-                                Padding="12">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Surface"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="White" />
-
-                                <CheckBox Content="Enabled"
-                                          IsChecked="{Binding EnableSurface}"
-                                          Foreground="White" />
-
-                                <ComboBox SelectedIndex="{Binding SurfacePresetIndex}"
-                                          IsEnabled="{Binding EnableSurface}">
-                                    <ComboBoxItem Content="Light" />
-                                    <ComboBoxItem Content="Dark" />
-                                </ComboBox>
-                            </StackPanel>
-                        </Border>
-	                    </StackPanel>
-	                </ScrollViewer>
-	            </local:LiquidGlassSurface>
-        </Grid>
-
-	    <!-- Floating draggable card (always on top) -->
-	    <Canvas x:Name="OverlayCanvas"
-	            Panel.ZIndex="999"
-	            ClipToBounds="True">
-		    <local:LiquidGlassSurface x:Name="FloatingCard"
-		                              Width="320"
-		                              Height="220"
-		                              CornerRadius="28"
-		                              Canvas.Left="70"
-		                              Canvas.Top="90"
-		                              Cursor="SizeAll"
-		                              BackdropZoom="{Binding BackdropZoom}"
-		                              BackdropOffset="{Binding BackdropOffset}"
-		                              RefractionHeight="{Binding RefractionHeight}"
-		                              RefractionAmount="{Binding RefractionAmount}"
-		                              DepthEffect="{Binding DepthEffect}"
-		                              ChromaticAberration="{Binding ChromaticAberration}"
-		                              BlurRadius="{Binding BlurRadius}"
-		                              Vibrancy="{Binding Vibrancy}"
-		                              Brightness="{Binding Brightness}"
-		                              Contrast="{Binding Contrast}"
-		                              ExposureEv="{Binding ExposureEv}"
-		                              GammaPower="{Binding GammaPower}"
-		                              BackdropOpacity="{Binding BackdropOpacity}"
-		                              TintColor="{Binding TintColor}"
-		                              SurfaceColor="{Binding SurfaceColor}"
-		                              ProgressiveBlurEnabled="{Binding ProgressiveBlurEnabled}"
-		                              ProgressiveBlurStart="{Binding ProgressiveBlurStart}"
-		                              ProgressiveBlurEnd="{Binding ProgressiveBlurEnd}"
-		                              ProgressiveTintColor="{Binding ProgressiveTintColor}"
-		                              ProgressiveTintIntensity="{Binding ProgressiveTintIntensity}"
-		                              AdaptiveLuminanceEnabled="{Binding AdaptiveLuminanceEnabled}"
-		                              AdaptiveLuminanceUpdateIntervalMs="{Binding AdaptiveLuminanceUpdateIntervalMs}"
-		                              AdaptiveLuminanceSmoothing="{Binding AdaptiveLuminanceSmoothing}"
-		                              HighlightEnabled="{Binding HighlightEnabled}"
-		                              HighlightWidth="{Binding HighlightWidth}"
-		                              HighlightBlurRadius="{Binding HighlightBlurRadius}"
-		                              HighlightOpacity="{Binding HighlightOpacity}"
-		                              HighlightAngle="{Binding HighlightAngle}"
-		                              HighlightFalloff="{Binding HighlightFalloff}"
-		                              ShadowEnabled="{Binding ShadowEnabled}"
-		                              ShadowRadius="{Binding ShadowRadius}"
-		                              ShadowOffset="{Binding ShadowOffset}"
-		                              ShadowColor="{Binding ShadowColor}"
-		                              ShadowOpacity="{Binding ShadowOpacity}"
-		                              InnerShadowEnabled="{Binding InnerShadowEnabled}"
-		                              InnerShadowRadius="{Binding InnerShadowRadius}"
-		                              InnerShadowOffset="{Binding InnerShadowOffset}"
-		                              InnerShadowColor="{Binding InnerShadowColor}"
-		                              InnerShadowOpacity="{Binding InnerShadowOpacity}"
-		                              PointerPressed="OnFloatingCardPointerPressed"
-		                              PointerMoved="OnFloatingCardPointerMoved"
-		                              PointerReleased="OnFloatingCardPointerReleased"
-		                              PointerCaptureLost="OnFloatingCardPointerCaptureLost">
-			    <Grid Margin="18"
-			          RowDefinitions="Auto,Auto,*,Auto"
-			          RowSpacing="10">
-				    <TextBlock Text="Floating glass card"
-				               FontSize="16"
-				               FontWeight="SemiBold"
-				               Foreground="White" />
-
-				    <TextBlock Grid.Row="1"
-				               Text="Drag me around (top layer)."
-				               FontSize="12"
-				               Foreground="#CCFFFFFF" />
-
-				    <Border Grid.Row="2"
-				            Background="#14FFFFFF"
-				            CornerRadius="14"
-				            Padding="12">
-					    <TextBlock Text="Independent overlay; stays above the demo UI."
-					               TextWrapping="Wrap"
-					               FontSize="12"
-					               Foreground="#B3FFFFFF" />
-				    </Border>
-
-				    <TextBlock Grid.Row="3"
-				               Text="Tip: tweak refraction / blur / CA on the right."
-				               FontSize="11"
-				               Foreground="#80FFFFFF" />
-			    </Grid>
-		    </local:LiquidGlassSurface>
-	    </Canvas>
-
-        <Grid Panel.ZIndex="1000"
-              local:LiquidGlassBackdrop.IsExcludedFromCapture="True"
-              Width="380"
-              Margin="16"
-              RowDefinitions="Auto,Auto"
-              RowSpacing="8"
-              HorizontalAlignment="Right"
-              VerticalAlignment="Top">
-            <Button HorizontalAlignment="Right"
-                    MinWidth="72"
-                    Click="OnPerfToggleClick">
-                <TextBlock Text="Perf"
-                           FontSize="12"
-                           FontWeight="SemiBold" />
-            </Button>
-
-            <Border x:Name="PerfPanel"
-                    Grid.Row="1"
-                    IsVisible="False"
-                    Background="#DE11151D"
-                    BorderBrush="#40FFFFFF"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="12">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="LiquidGlass Perf"
-                                   FontSize="13"
-                                   FontWeight="SemiBold"
-                                   Foreground="White"
-                                   VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Padding="8,4"
-                                Click="OnPerfResetClick">
-                            <TextBlock Text="Reset"
-                                       FontSize="11" />
-                        </Button>
-                    </Grid>
-
-                    <views:PerfChart x:Name="PerfChart"
-                                     Height="116" />
-
-                    <Grid ColumnDefinitions="*,*"
-                          RowDefinitions="Auto,Auto"
-                          RowSpacing="4"
-                          ColumnSpacing="10">
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="6">
-                            <Border Width="9"
-                                    Height="9"
-                                    Background="#FF00E5FF"
-                                    CornerRadius="4"
-                                    VerticalAlignment="Center" />
-                            <TextBlock x:Name="PerfCaptureRateText"
-                                       FontSize="11"
-                                       Foreground="#E6FFFFFF" />
+                    <!-- Stacked Clear Glass Pill overlapping the Frosted Card's corner! -->
+                    <glass:LiquidGlassSurface Width="210"
+                                              Height="88"
+                                              HorizontalAlignment="Right"
+                                              VerticalAlignment="Top"
+                                              CornerRadius="44"
+                                              Preset="Clear"
+                                              IsInteractive="True"
+                                              Cursor="Hand">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Stacked Glass"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       Foreground="#FFFFFFFF">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect BlurRadius="8" Color="#66000000" OffsetX="0" OffsetY="1" />
+                                </TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Text="Press &amp; Pull Me"
+                                       FontSize="11.5"
+                                       HorizontalAlignment="Center"
+                                       Foreground="#E0FFFFFF">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect BlurRadius="6" Color="#66000000" OffsetX="0" OffsetY="1" />
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </StackPanel>
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    Spacing="6">
-                            <Border Width="9"
-                                    Height="9"
-                                    Background="#FFFFC107"
-                                    CornerRadius="4"
-                                    VerticalAlignment="Center" />
-                            <TextBlock x:Name="PerfSkipRateText"
-                                       FontSize="11"
-                                       Foreground="#E6FFFFFF" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="1"
-                                    Orientation="Horizontal"
-                                    Spacing="6">
-                            <Border Width="9"
-                                    Height="9"
-                                    Background="#FFFF4081"
-                                    CornerRadius="4"
-                                    VerticalAlignment="Center" />
-                            <TextBlock x:Name="PerfCopyRateText"
-                                       FontSize="11"
-                                       Foreground="#E6FFFFFF" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="1"
-                                    Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    Spacing="6">
-                            <Border Width="9"
-                                    Height="9"
-                                    Background="#FF69F0AE"
-                                    CornerRadius="4"
-                                    VerticalAlignment="Center" />
-                            <TextBlock x:Name="PerfFilterRateText"
-                                       FontSize="11"
-                                       Foreground="#E6FFFFFF" />
-                        </StackPanel>
-                    </Grid>
+                    </glass:LiquidGlassSurface>
+                </Grid>
 
-                    <TextBlock x:Name="PerfCaptureText"
-                               FontSize="11"
-                               Foreground="#E6FFFFFF"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="PerfSkipText"
-                               FontSize="11"
-                               Foreground="#E6FFFFFF"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="PerfCopyText"
-                               FontSize="11"
-                               Foreground="#E6FFFFFF"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="PerfFilterText"
-                               FontSize="11"
-                               Foreground="#E6FFFFFF"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="PerfDirtyText"
-                               FontSize="11"
-                               Foreground="#E6FFFFFF"
-                               TextWrapping="Wrap" />
+                <!-- Tactile Interactive Spring Pills -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
+                    <glass:LiquidGlassSurface Width="136" Height="50" CornerRadius="25" Preset="Clear" IsInteractive="True" Cursor="Hand">
+                        <TextBlock Text="Clear Spring" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="6" Color="#66000000" OffsetX="0" OffsetY="1" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </glass:LiquidGlassSurface>
+
+                    <glass:LiquidGlassSurface Width="146" Height="50" CornerRadius="25" Preset="Regular" IsInteractive="True" Cursor="Hand">
+                        <TextBlock Text="Regular Glass" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="6" Color="#66000000" OffsetX="0" OffsetY="1" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </glass:LiquidGlassSurface>
+
+                    <glass:LiquidGlassSurface Width="136" Height="50" CornerRadius="25" Preset="Dark" IsInteractive="True" Cursor="Hand">
+                        <TextBlock Text="Dark Glass" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF" />
+                    </glass:LiquidGlassSurface>
+
+                    <glass:LiquidGlassSurface Width="142" Height="50" CornerRadius="25" Preset="Lens" IsInteractive="True" Cursor="Hand">
+                        <TextBlock Text="Optical Lens" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="6" Color="#66000000" OffsetX="0" OffsetY="1" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </glass:LiquidGlassSurface>
                 </StackPanel>
-            </Border>
+
+                <!-- Interactive iOS 26 Liquid Navigation Dock with Draggable Merging (+) Orb -->
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                    <glass:LiquidGlassContainer Preset="Regular"
+                                                MergeRadius="34"
+                                                Width="540"
+                                                Height="96">
+                        <Grid>
+                            <glass:LiquidGlassItem HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="-44,0,44,0"
+                                                   Width="328"
+                                                   Height="66"
+                                                   CornerRadius="33">
+                                <UniformGrid Columns="3" Margin="10,0">
+                                    <TextBlock Text="Explore" FontSize="14.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect BlurRadius="6" Color="#55000000" OffsetX="0" OffsetY="1" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                    <TextBlock Text="Library" FontSize="14.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#E4FFFFFF">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect BlurRadius="6" Color="#55000000" OffsetX="0" OffsetY="1" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                    <TextBlock Text="Search" FontSize="14.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#E4FFFFFF">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect BlurRadius="6" Color="#55000000" OffsetX="0" OffsetY="1" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                </UniformGrid>
+                            </glass:LiquidGlassItem>
+
+                            <glass:LiquidGlassItem x:Name="DockOrbItem"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="162,0,-162,0"
+                                                   Width="66"
+                                                   Height="66"
+                                                   IsCircle="True"
+                                                   IsDraggable="True"
+                                                   SpringSizeFactor="14"
+                                                   Cursor="Hand">
+                                <TextBlock Text="+"
+                                           FontSize="28"
+                                           FontWeight="Light"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="#FFFFFFFF"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect BlurRadius="6" Color="#55000000" OffsetX="0" OffsetY="1" />
+                                    </TextBlock.Effect>
+                                </TextBlock>
+                            </glass:LiquidGlassItem>
+                        </Grid>
+                    </glass:LiquidGlassContainer>
+
+                    <TextBlock Text="Drag the + orb away from the dock to feel SDF smooth-min separation"
+                               FontSize="12"
+                               HorizontalAlignment="Center"
+                               Foreground="#D8FFFFFF">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="6" Color="#88000000" OffsetX="0" OffsetY="1" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
         </Grid>
+
+        <!-- ==================== TAB 3: ALL 6 PRESETS GALLERY ==================== -->
+        <Grid IsVisible="{Binding IsPresetsTab}">
+            <UniformGrid Columns="3"
+                         Rows="2"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         ColumnSpacing="28"
+                         RowSpacing="28"
+                         Width="920"
+                         Height="450">
+
+                <glass:LiquidGlassSurface Preset="Clear" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Clear" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Text="1:1 liquid-glass-studio default. Crisp optical refraction, Blur = 1, IOR = 1.40, Dispersion = 7." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Clear" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+
+                <glass:LiquidGlassSurface Preset="Regular" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Regular" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Text="Balanced translucent glass for cards, bars, and controls. Blur = 10, gentle white tint." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Regular" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+
+                <glass:LiquidGlassSurface Preset="Frosted" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Frosted" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Text="Silky Dual-Kawase frost with razor-sharp specular bevel and dark-edge rim. Blur = 24." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Frosted" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+
+                <glass:LiquidGlassSurface Preset="Dark" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Dark" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF" />
+                        <TextBlock Grid.Row="1" Text="Smoked dark-mode glass with deep charcoal tint and crisp specular edge. Blur = 18." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#DDE6F4" />
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Dark" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+
+                <glass:LiquidGlassSurface Preset="Lens" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Lens" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Text="High-refraction optical magnifier with BlurEdge = false, IOR = 1.50, Dispersion = 11." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Lens" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+
+                <glass:LiquidGlassSurface Preset="Subtle" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Subtle" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Text="Low-distortion glass tuned for dense toolbars, inspectors, and sidebars. IOR = 1.28." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                        </TextBlock>
+                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Subtle" Click="OnOpenPresetInStudioClick" />
+                    </Grid>
+                </glass:LiquidGlassSurface>
+            </UniformGrid>
+        </Grid>
+
+        <!-- ==================== FLOATING TOP NAVIGATION CHROME ==================== -->
+        <Grid VerticalAlignment="Top" Margin="18,16,18,0">
+            <!-- Brand pill (top-left) -->
+            <glass:LiquidGlassSurface HorizontalAlignment="Left"
+                                      CornerRadius="22"
+                                      Preset="Dark"
+                                      BlurRadius="18"
+                                      Tint="#8210141D"
+                                      Padding="16,9">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Ellipse Width="9" Height="9" Fill="#38BDF8" VerticalAlignment="Center" />
+                    <TextBlock Text="LiquidGlass v2"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="#FFFFFFFF"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </glass:LiquidGlassSurface>
+
+            <!-- Mode switcher pill (top-center) -->
+            <glass:LiquidGlassSurface HorizontalAlignment="Center"
+                                      CornerRadius="22"
+                                      Preset="Dark"
+                                      BlurRadius="18"
+                                      Tint="#8210141D"
+                                      Padding="5">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Classes="pill" Classes.active="{Binding IsStudioTab}" Content="Studio" Tag="Studio" Click="OnTabClick" />
+                    <Button Classes="pill" Classes.active="{Binding IsShowcaseTab}" Content="UI Showcase" Tag="Showcase" Click="OnTabClick" />
+                    <Button Classes="pill" Classes.active="{Binding IsPresetsTab}" Content="Presets" Tag="Presets" Click="OnTabClick" />
+                </StackPanel>
+            </glass:LiquidGlassSurface>
+
+            <!-- Inspector toggle pill (top-right, visible on Studio tab) -->
+            <glass:LiquidGlassSurface HorizontalAlignment="Right"
+                                      CornerRadius="22"
+                                      Preset="Dark"
+                                      BlurRadius="18"
+                                      Tint="#8210141D"
+                                      Padding="5"
+                                      IsVisible="{Binding IsStudioTab}">
+                <Button Classes="pill"
+                        Classes.active="{Binding IsInspectorOpen}"
+                        Content="Inspector"
+                        Click="OnToggleInspectorClick" />
+            </glass:LiquidGlassSurface>
+        </Grid>
+
+        <!-- ==================== FLOATING BOTTOM-LEFT BACKDROP BAR ==================== -->
+        <glass:LiquidGlassSurface HorizontalAlignment="Left"
+                                  VerticalAlignment="Bottom"
+                                  Margin="18,0,0,18"
+                                  CornerRadius="22"
+                                  Preset="Dark"
+                                  BlurRadius="18"
+                                  Tint="#8210141D"
+                                  Padding="6">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+                <Button Classes="pill" Classes.active="{Binding IsBackdropTahoe}" Content="Tahoe" Tag="Tahoe" Click="OnBackdropClick" />
+                <Button Classes="pill" Classes.active="{Binding IsBackdropSunburst}" Content="Sunburst" Tag="Sunburst" Click="OnBackdropClick" />
+                <Button Classes="pill" Classes.active="{Binding IsBackdropCloudLily}" Content="Lily" Tag="CloudLily" Click="OnBackdropClick" />
+                <Button Classes="pill" Classes.active="{Binding IsBackdropHalfSplit}" Content="Split" Tag="HalfSplit" Click="OnBackdropClick" />
+                <Button Classes="pill" Classes.active="{Binding IsBackdropOpticalStripes}" Content="Stripes" Tag="OpticalStripes" Click="OnBackdropClick" />
+                <Border Width="1" Background="#28FFFFFF" Margin="4,6" />
+                <Button Classes="pill" Classes.active="{Binding ShowTypography}" Content="Text" Click="OnToggleTypographyClick" />
+                <Button Classes="pill" Content="Reset" Click="OnResetPositionsClick" />
+            </StackPanel>
+        </glass:LiquidGlassSurface>
     </Grid>
 </UserControl>

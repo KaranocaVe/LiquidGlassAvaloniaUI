@@ -1,10 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:AvaloniaApplication1.Views"
-        x:Class="AvaloniaApplication1.Views.MainWindow"
-        Title="LiquidGlassAvaloniaUI Demo"
-        Width="1200"
-        Height="800"
-        Background="#FF0B0C10">
+        xmlns:views="using:LiquidGlassAvaloniaUI.Demo.Views"
+        x:Class="LiquidGlassAvaloniaUI.Demo.Views.MainWindow"
+        Title="LiquidGlassAvaloniaUI v2 Studio"
+        Width="1360"
+        Height="860"
+        MinWidth="900"
+        MinHeight="620"
+        Background="#FF0D0F14">
     <views:MainView />
 </Window>

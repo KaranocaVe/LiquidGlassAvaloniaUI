@@ -1,0 +1,121 @@
+// Apple iOS 27 _UILiquidLensView Selected Content Warp Shader (SkSL)
+// Faithful port of sdegenaar/liquid_glass_widgets/shaders/lens_content_warp.frag:
+//   - Regularized circular-dome inward displacement (-17.5pt across 11.2pt bevel, 0.5 ovalization)
+//   - Soft rimReveal = smoothstep(0.65, 2.0, d) keeping glyphs clear of outer glass hairline
+//   - 5-tap continuous spectral RGB chromatic split along normalized (rel.y, rel.x)
+//   - Bright-backdrop compositing so dark glyphs fringe cyan/orange on light pills,
+//     while dark-pill glyphs stay cleanly translucent over vivid dark-mode glass.
+
+uniform shader u_content;      // premultiplied RGBA snapshot of magnified selected content (in local DIPs)
+
+uniform float u_dpr;
+uniform float2 u_lensCenter;   // lens center in local DIPs
+uniform float2 u_lensHalfSize; // (width/2, height/2) in DIPs
+uniform float4 u_warp;         // x: cornerRadius, y: displacement (-17.5*lift), z: bevel (11.2), w: ovalization (0.5)
+uniform float2 u_aberration;   // x: split (2.7*lift TabBar / 1.7*lift Segmented), y: band (14.0 / 8.8)
+uniform float3 u_backdrop;     // reference lens backdrop RGB (e.g. 0.96 light / 0.14 dark)
+
+float lensSd(float2 local) {
+    float2 p = local - u_lensCenter;
+    float2 hs = max(u_lensHalfSize, float2(0.5));
+    float r = min(u_warp.x, min(hs.x, hs.y));
+    float2 q = abs(p) - hs + float2(r);
+    return length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float lensDistance(float2 local, out float2 normal) {
+    float2 p = local - u_lensCenter;
+    float2 hs = max(u_lensHalfSize, float2(0.5));
+    float r = min(u_warp.x, min(hs.x, hs.y));
+    float2 q = abs(p) - hs + float2(r);
+    float sd = length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+
+    float2 s = float2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
+    float2 rimNormal;
+    if (q.x > 0.0 && q.y > 0.0) {
+        rimNormal = normalize(q) * s;
+    } else if (q.x > q.y) {
+        rimNormal = float2(s.x, 0.0);
+    } else {
+        rimNormal = float2(0.0, s.y);
+    }
+
+    float2 ellipseN = p / (hs * hs);
+    float eLen = length(ellipseN);
+    ellipseN = eLen > 1e-6 ? (ellipseN / eLen) : rimNormal;
+
+    float2 n = mix(rimNormal, ellipseN, u_warp.w);
+    float nLen = length(n);
+    normal = nLen > 1e-6 ? (n / nLen) : rimNormal;
+    return sd;
+}
+
+float4 sampleLensContent(float2 source, float aaScale) {
+    float sourceMask = clamp(0.5 - lensSd(source) * aaScale, 0.0, 1.0);
+    if (sourceMask <= 0.0) {
+        return float4(0.0);
+    }
+    return float4(u_content.eval(source)) * sourceMask;
+}
+
+half4 main(float2 fragCoord) {
+    float aaScale = max(u_dpr, 1.0);
+    float2 normal;
+    float sd = lensDistance(fragCoord, normal);
+    float coverage = clamp(0.5 - sd * aaScale, 0.0, 1.0);
+    if (coverage <= 0.0) {
+        return half4(0.0);
+    }
+
+    float d = max(-sd, 0.0);
+    float liftFactor = clamp(abs(u_warp.y) / 4.0, 0.0, 1.0);
+    float rimReveal = mix(1.0, smoothstep(0.65, 2.0, d), liftFactor);
+    coverage *= rimReveal;
+    if (coverage <= 0.0) {
+        return half4(0.0);
+    }
+
+    // Regularized circular dome profile matching UIKit CASDFGlassDisplacementEffect.
+    float t = clamp(1.0 - d / max(u_warp.z, 1e-3), 0.0, 1.0);
+    float profile = (1.0198039 - sqrt(max(0.0, 1.04 - t * t))) / 0.8198039;
+    float2 source = fragCoord + normal * (u_warp.y * profile);
+
+    float4 center = sampleLensContent(source, aaScale);
+    float4 color = center;
+
+    float amount = u_aberration.x * clamp(1.0 - d / max(u_aberration.y, 1e-3), 0.0, 1.0);
+    if (amount > 0.001) {
+        float2 rel = (fragCoord - u_lensCenter) / max(u_lensHalfSize, float2(0.5));
+        float2 dir = float2(rel.y, rel.x);
+        float dirLen = length(dir);
+        dir = dirLen > 1e-4 ? (dir / dirLen) : float2(0.0);
+        float2 sourceStep = dir * (amount * 0.85);
+
+        float3 premultiplied = float3(0.0);
+        float3 cov3 = float3(0.0);
+        for (int i = 0; i < 5; i++) {
+            float st = float(i) * 0.5 - 1.0;
+            float3 w = max(float3(0.0),
+                           float3(1.0) - abs(float3(st) - float3(1.0, 0.0, -1.0)) / 1.2);
+            float4 tap = (i == 2)
+                ? center
+                : sampleLensContent(source + sourceStep * st, aaScale);
+            premultiplied += tap.rgb * w;
+            cov3 += float3(tap.a) * w;
+        }
+
+        const float3 invWeights = float3(0.57142857, 0.4, 0.57142857);
+        premultiplied *= invWeights;
+        cov3 *= invWeights;
+
+        float backdropLuma = dot(u_backdrop, float3(0.2126, 0.7152, 0.0722));
+        float backdropFill = smoothstep(0.25, 0.65, backdropLuma);
+        float maxCov = max(cov3.r, max(cov3.g, cov3.b));
+        float meanCov = (cov3.r + cov3.g + cov3.b) * (1.0 / 3.0);
+        float alpha = mix(meanCov, maxCov, backdropFill);
+        float3 fill = (float3(maxCov) - cov3) * (u_backdrop * backdropFill);
+        color = float4(min(premultiplied + fill, float3(1.0)), alpha);
+    }
+
+    return half4(color * coverage);
+}

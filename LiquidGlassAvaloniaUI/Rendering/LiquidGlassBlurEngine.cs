@@ -67,6 +67,52 @@ internal sealed class LiquidGlassBlurEngine : IDisposable
         return BlurDualKawase(sharpSnapshot, sigmaPx, down, up, grContext);
     }
 
+    /// <summary>
+    /// Blurs <paramref name="sharpSnapshot"/> using a direct logical Gaussian sigma in DIPs
+    /// (e.g., iOS 27 CoreAnimation's constant 8.0pt frost cloud).
+    /// Uses full-resolution separable Gaussian for compact surfaces and small-to-medium sigmas
+    /// for artifact-free frosted chrome, falling back to Dual-Kawase for very large backdrops.
+    /// </summary>
+    public SKImage? BlurSigma(SKImage sharpSnapshot, float sigmaDip, float dpr, GRContext? grContext)
+    {
+        if (_disposed || sigmaDip <= 0.05f)
+        {
+            LiquidGlassDiagnostics.RecordBlurBypassed();
+            return null;
+        }
+
+        int grId = grContext is null ? 0 : RuntimeHelpers.GetHashCode(grContext);
+        if (grId != _grContextId
+            || sharpSnapshot.Width != _baseWidth
+            || sharpSnapshot.Height != _baseHeight
+            || sharpSnapshot.ColorType != _baseColorType)
+        {
+            ReleasePool();
+            _grContextId = grId;
+            _baseWidth = sharpSnapshot.Width;
+            _baseHeight = sharpSnapshot.Height;
+            _baseColorType = sharpSnapshot.ColorType;
+        }
+
+        float sigmaPx = sigmaDip * MathF.Max(dpr, 1.0f);
+        if (sigmaPx <= 0.05f)
+        {
+            LiquidGlassDiagnostics.RecordBlurBypassed();
+            return null;
+        }
+
+        long pixelCount = (long)sharpSnapshot.Width * sharpSnapshot.Height;
+        if (sigmaPx <= 12.0f || pixelCount <= 300_000)
+            return BlurFullResGaussian(sharpSnapshot, sigmaPx, grContext);
+
+        var down = LiquidGlassShaderRegistry.KawaseDown;
+        var up = LiquidGlassShaderRegistry.KawaseUp;
+        if (down is null || up is null)
+            return BlurFullResGaussian(sharpSnapshot, sigmaPx, grContext);
+
+        return BlurDualKawase(sharpSnapshot, sigmaPx, down, up, grContext);
+    }
+
     private SKImage? BlurFullResGaussian(SKImage sharp, float sigmaPx, GRContext? grContext)
     {
         if (_gaussianSurface is null)

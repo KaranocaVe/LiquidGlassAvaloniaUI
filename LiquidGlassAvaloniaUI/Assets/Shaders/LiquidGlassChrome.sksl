@@ -1,0 +1,502 @@
+// Apple iOS 27 UIGlassEffect CoreAnimation Chrome Shader (SkSL)
+// Faithful port of sdegenaar/liquid_glass_widgets (liquid_glass_render.frag + glass_face_optics.dart):
+//   - Apple G2 continuous rounded-rect / capsule SDF
+//   - CoreAnimation nativePlatterNormal (5/3 corner normal + >64pt ovalization)
+//   - Paraxial thin-prism bevel refraction (n = 1.24, size-adaptive thickness, maxReach <= 0.5*minSide)
+//   - Dual sharp (u_bg) + 8pt frost cloud (u_blurredBg) with iOS 27 directional Lighten / Darken blurFill
+//   - Exact CoreAnimation uFace luminance mapping (Light SDR 0.40..0.97 + white fill; Dark extended-range quadratic roll-off 0.125..1.125)
+//   - Large-platter edge bleed & luma-bracketed chromatic tinting + Clear/Prominent direct tint mode
+//   - Vertical cos^3 top/bottom specular rim lobes + half-point directional linear-burn hairline
+//   - Interactive touch-driven rim specular glint
+
+uniform shader u_bg;
+uniform shader u_blurredBg;
+
+uniform float u_dpr;
+uniform float2 u_center;           // shape center in local DIPs
+uniform float2 u_halfSize;         // (width/2, height/2) in DIPs
+uniform float u_radius;            // clamped corner radius in DIPs
+uniform float u_isCircle;          // 1.0 if exact circle, 0.0 if G2 continuous rounded rect
+uniform float4 u_cornerHorizontal; // (b, c, d, extraExtent)
+uniform float4 u_cornerVertical;   // (b, c, d, extraExtent)
+
+uniform float u_thickness;         // size-adaptive bevel thickness in DIPs (e.g. min(32, max(8, 0.75*minSide)))
+uniform float u_refractiveIndex;   // default 1.24 (paraxial)
+uniform float u_edgeAbsorption;    // default 0.035
+
+// Frost / blurFill configuration:
+//   x: frostOpacity (0.50 light / 0.65 dark on small controls, ramps to 1.0 on large platters, 0 = clear)
+//   y: frostClamp (+0.40 light Lighten / -0.45 dark Darken / 0 off)
+//   z: blurWeight (luminance weight for 0.6pt ghost taps: 0.8 light / 2.5 dark)
+//   w: hasFrost (1.0 when frost cloud is active, 0.0 for clear glass)
+uniform float4 u_frost;
+
+// CoreAnimation uFace tone transform:
+//   x: faceBlack (0.40 light / 0.125 dark)
+//   y: faceWhite (0.97 light / 1.125 dark; y <= x disables face model)
+//   z: faceMaxLuma (0.97 light / lerp(0.60, 0.35, darkCapT) dark)
+//   w: faceFillAlpha (+0.20 light / 0.0 dark)
+uniform float4 u_face;
+
+// CoreAnimation uFaceExtra:
+//   x: faceChroma (1.20 light / 1.30 dark)
+//   y: bleedStrength (0.50*largeT light / 0.80*largeT dark)
+//   z: bleedSign (+1.0 light / -1.0 dark)
+//   w: bodyMode (0.0 = adaptive/regular glassFace, 1.0 = clear/prominent direct tint)
+uniform float4 u_faceExtra;
+
+// Tint & saturation:
+uniform float4 u_glassColor;       // straight sRGB (r, g, b, a)
+uniform float u_saturation;        // used in clear/legacy mode
+
+// Rim lighting & directional hairline:
+//   x: rimShade (1.0 for iOS 27)
+//   y: rimLight (1.0 light / 1.15 dark)
+//   z: rimShadeEnds (0.30 light / 0.0 dark)
+//   w: isClearGlass (1.0 for pure UIGlassEffect.Style.clear)
+uniform float4 u_rimConfig;
+uniform float2 u_lightDir;         // (cos(angle), -sin(angle)): (0, -1) light top, (0, +1) dark bottom
+
+// Optional press/hover touch specular:
+uniform float2 u_touchPos;         // local DIPs
+uniform float u_touchIntensity;    // 0..1
+
+const float3 LUMA_WEIGHTS = float3(0.2126, 0.7152, 0.0722);
+
+// --- Exact Apple G2 Continuous Corner SDF ---
+float2 transitionPosition(float t, float4 k) {
+    return float2(k.x * (6.0 * t - 3.0 * t * t) + k.y * t * t * t, k.z * t * t * t);
+}
+
+float2 transitionTangent(float t, float4 k) {
+    return float2(6.0 * k.x * (1.0 - t) + 3.0 * k.y * t * t, 3.0 * k.z * t * t);
+}
+
+float2 transitionDistance(float2 p, float4 k) {
+    float2 endPt = float2(3.0 * k.x + k.y, k.z);
+    float low = 0.0;
+    float high = 1.0;
+    for (int i = 0; i < 6; i++) {
+        float mid = 0.5 * (low + high);
+        float2 pos = transitionPosition(mid, k);
+        float2 tanVec = transitionTangent(mid, k);
+        if (dot(pos - p, tanVec) > 0.0) {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    float t = 0.5 * (low + high);
+    for (int i = 0; i < 3; i++) {
+        float2 pos = transitionPosition(t, k);
+        float2 tanVec = transitionTangent(t, k);
+        float2 d2 = float2(-6.0 * k.x + 6.0 * k.y * t, 6.0 * k.z * t);
+        float f = dot(pos - p, tanVec);
+        float df = dot(tanVec, tanVec) + dot(pos - p, d2);
+        if (abs(df) > 1e-6) {
+            t = clamp(t - f / df, 0.0, 1.0);
+        }
+    }
+    float2 q = transitionPosition(t, k);
+    float2 tanVec = transitionTangent(t, k);
+    float dist = length(p - q);
+    float crossZ = tanVec.x * (p.y - q.y) - tanVec.y * (p.x - q.x);
+    float s = crossZ >= 0.0 ? -1.0 : 1.0;
+    return float2(dist * s, t);
+}
+
+float continuousRoundedRectSDF(float2 p, float2 b, float r, float4 hK, float4 vK) {
+    float2 ap = abs(p);
+    if (r <= 0.001) {
+        float2 d = ap - b;
+        return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    }
+
+    float minSide = min(b.x, b.y);
+    float rad = min(r, minSide);
+    float hExt = hK.w;
+    float vExt = vK.w;
+
+    if (hExt <= 1e-4 && vExt <= 1e-4) {
+        float2 q = ap - b + float2(rad);
+        return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+    }
+
+    float xStart = max(0.0, b.x - rad - hExt);
+    float yStart = max(0.0, b.y - rad - vExt);
+
+    if (ap.x <= xStart && ap.y <= yStart) {
+        return max(ap.x - b.x, ap.y - b.y);
+    }
+
+    float2 hEnd = float2(3.0 * hK.x + hK.y, hK.z);
+    float2 vEnd = float2(3.0 * vK.x + vK.y, vK.z);
+    float2 arcCenter = float2(b.x - rad, b.y - rad);
+
+    float2 hP = float2(ap.x - xStart, b.y - ap.y);
+    float2 vP = float2(ap.y - yStart, b.x - ap.x);
+
+    float dH = 1e6;
+    if (hExt > 1e-4) {
+        dH = transitionDistance(hP, hK).x;
+    } else {
+        dH = ap.y - b.y;
+    }
+
+    float dV = 1e6;
+    if (vExt > 1e-4) {
+        dV = transitionDistance(vP, vK).x;
+    } else {
+        dV = ap.x - b.x;
+    }
+
+    float2 toArc = ap - arcCenter;
+    float dArc = length(toArc) - rad;
+
+    // Select active Voronoi sector smoothly.
+    float2 hJoin = float2(xStart + hEnd.x, b.y - hEnd.y);
+    float2 vJoin = float2(b.x - vEnd.y, yStart + vEnd.x);
+    float2 nH = normalize(hJoin - arcCenter);
+    float2 nV = normalize(vJoin - arcCenter);
+    float2 dir = length(toArc) > 1e-5 ? normalize(toArc) : float2(0.7071, 0.7071);
+
+    float angleH = atan(nH.y, nH.x);
+    float angleV = atan(nV.y, nV.x);
+    float angleP = atan(dir.y, dir.x);
+
+    if (ap.x <= xStart) {
+        return ap.y - b.y;
+    }
+    if (ap.y <= yStart) {
+        return ap.x - b.x;
+    }
+    if (angleP >= angleV && angleP <= angleH) {
+        return dArc;
+    }
+    return angleP > angleH ? dH : dV;
+}
+
+float shapeSDF(float2 pos) {
+    float2 p = pos - u_center;
+    if (u_isCircle > 0.5) {
+        return length(p) - min(u_halfSize.x, u_halfSize.y);
+    }
+    return continuousRoundedRectSDF(p, u_halfSize, u_radius, u_cornerHorizontal, u_cornerVertical);
+}
+
+// Analytical rounded-rect outward normal (used for CoreAnimation nativePlatterNormal).
+float2 rrectNormal(float2 pLocal, float2 b, float r) {
+    float rad = min(r, min(b.x, b.y));
+    float2 q = abs(pLocal) - b + float2(rad);
+    float2 s = float2(pLocal.x >= 0.0 ? 1.0 : -1.0, pLocal.y >= 0.0 ? 1.0 : -1.0);
+    if (q.x > 0.0 && q.y > 0.0) {
+        return normalize(q) * s;
+    }
+    if (q.x > q.y) {
+        return float2(s.x, 0.0);
+    }
+    return float2(0.0, s.y);
+}
+
+// CoreAnimation platter normal: rounder 5/3 corner normal + 0.5 ovalization above 64..72 pt.
+float2 nativePlatterNormal(float2 pos) {
+    float2 pLocal = pos - u_center;
+    float2 b = max(u_halfSize, float2(1e-4));
+    float boxShort = min(b.x, b.y);
+    float rG = min(u_radius * (5.0 / 3.0), boxShort);
+    float2 roundN = rrectNormal(pLocal, b, rG);
+    float shortSidePt = 2.0 * boxShort;
+    float ovalWeight = 0.5 * smoothstep(64.0, 72.0, shortSidePt);
+    if (ovalWeight > 1e-4) {
+        float2 eN = pLocal / (b * b);
+        float eLen = length(eN);
+        float2 ellipseN = eLen > 1e-6 ? (eN / eLen) : roundN;
+        float2 blended = mix(roundN, ellipseN, ovalWeight);
+        float bLen = length(blended);
+        return bLen > 1e-4 ? (blended / bLen) : roundN;
+    }
+    return roundN;
+}
+
+float3 unpremulRgb(half4 c) {
+    float a = float(c.a);
+    return a > 0.001 ? clamp(float3(c.rgb) / a, 0.0, 1.0) : float3(c.rgb);
+}
+
+float3 sampleSharp(float2 p) {
+    return unpremulRgb(u_bg.eval(p));
+}
+
+float3 sampleCloud(float2 p) {
+    return unpremulRgb(u_blurredBg.eval(p));
+}
+
+// 5-tap luminance-weighted 0.6pt ghost sample (matching ios27 blur: 0.6, blurWeight: 0.8/2.5).
+float3 sampleGhost(float2 p, float blurWeight) {
+    float slope = blurWeight - 1.0;
+    float d = 0.62;
+    float3 c0 = sampleSharp(p);
+    float3 c1 = sampleSharp(p + float2( d,  d));
+    float3 c2 = sampleSharp(p + float2(-d,  d));
+    float3 c3 = sampleSharp(p + float2( d, -d));
+    float3 c4 = sampleSharp(p + float2(-d, -d));
+
+    float w0 = 0.44 * max(0.05, 1.0 + slope * dot(c0, LUMA_WEIGHTS));
+    float w1 = 0.14 * max(0.05, 1.0 + slope * dot(c1, LUMA_WEIGHTS));
+    float w2 = 0.14 * max(0.05, 1.0 + slope * dot(c2, LUMA_WEIGHTS));
+    float w3 = 0.14 * max(0.05, 1.0 + slope * dot(c3, LUMA_WEIGHTS));
+    float w4 = 0.14 * max(0.05, 1.0 + slope * dot(c4, LUMA_WEIGHTS));
+
+    float wSum = max(w0 + w1 + w2 + w3 + w4, 1e-5);
+    return (c0 * w0 + c1 * w1 + c2 * w2 + c3 * w3 + c4 * w4) / wSum;
+}
+
+float3 applySaturation(float3 color, float sat) {
+    float l = dot(color, LUMA_WEIGHTS);
+    return clamp(mix(float3(l), color, sat), 0.0, 1.0);
+}
+
+float3 applyGlassColorBracketed(float3 baseRgb, float4 glassColor) {
+    if (glassColor.a <= 0.001) return baseRgb;
+    float luma = clamp(dot(baseRgb, LUMA_WEIGHTS), 0.0, 1.0);
+    float3 darkTint = glassColor.rgb * 0.45;
+    float3 brightTint = mix(glassColor.rgb, float3(1.0), 0.35);
+    float3 bracketed = mix(darkTint, brightTint, luma);
+    return mix(baseRgb, bracketed, glassColor.a);
+}
+
+float3 getHighlightColor(float3 bgColor) {
+    float lum = dot(bgColor, LUMA_WEIGHTS);
+    float maxC = max(max(bgColor.r, bgColor.g), bgColor.b);
+    float lumF = (lum * 2.5) / (1.0 + lum * 2.5);
+    float satF = (maxC * 2.5) / (1.0 + maxC * 2.5);
+    float3 tinted = (bgColor / max(lum, 0.001));
+    return clamp(mix(float3(1.0), tinted, lumF * satF), 0.0, 1.0);
+}
+
+half4 main(float2 fragCoord) {
+    float sd = shapeSDF(fragCoord);
+    float aaWidth = max(0.75 / max(u_dpr, 1.0), 0.55);
+    // Subtle 1/3 pt edge expansion matching uNativeEdge == 1 for the crisp outer hairline.
+    float sdN = sd - (1.0 / 3.0);
+    float alpha = smoothstep(aaWidth, -aaWidth, sdN);
+    if (alpha < 0.004) {
+        return half4(0.0);
+    }
+
+    float rimPt = clamp(-sdN, 0.0, max(u_thickness, 0.001));
+    float rimProgress = clamp(rimPt / max(u_thickness, 0.001), 0.0, 1.0);
+    float normalizedHeight = sqrt(max(0.0, rimProgress * (2.0 - rimProgress)));
+
+    // True outward surface direction using CoreAnimation's platter normal.
+    float2 rimN = (u_isCircle > 0.5)
+        ? (length(fragCoord - u_center) > 1e-4 ? normalize(fragCoord - u_center) : float2(0.0, -1.0))
+        : nativePlatterNormal(fragCoord);
+
+    float nCos = max(u_thickness - rimPt, 0.0) / max(u_thickness, 0.001);
+    float2 normalXY = rimN * nCos;
+    float normalLen = nCos;
+
+    // Paraxial thin-prism bevel refraction (iOS 27):
+    //   displacement = -normalXY * (n - 1) * normalLen * (8 * thickness)
+    // Clamped to half the shorter dimension so exterior text never ghosts across small pills.
+    float baseHeight = u_thickness * 8.0;
+    float2 displacement = -normalXY * (u_refractiveIndex - 1.0) * normalLen * baseHeight;
+    float maxReach = min(u_halfSize.x, u_halfSize.y);
+    float reachSq = dot(displacement, displacement);
+    if (reachSq > maxReach * maxReach) {
+        displacement *= maxReach / sqrt(reachSq);
+    }
+
+    float litness = dot(rimN, u_lightDir); // [-1, +1]
+    float clearAcross = max(1.0 - litness * litness, 0.0);
+    bool isClearGlass = u_rimConfig.w > 0.5;
+    float bodyMode = u_faceExtra.w;
+
+    // Half-point iOS 27 hairline on the very outer rim (0.25..0.67 pt).
+    float hairline = 0.0;
+    if (u_rimConfig.x > 0.001) {
+        hairline = 1.0 - smoothstep(0.25, 0.6667, rimPt);
+        hairline *= 1.0 - step(0.999, normalizedHeight);
+    }
+    float bodyHairline = isClearGlass
+        ? hairline * smoothstep(0.15, 0.55, clearAcross)
+        : hairline;
+
+    // Sample backdrop (hairline samples just outside the shape, averaged along tangent).
+    float2 hairlinePos = fragCoord + rimN * 0.8333;
+    float3 refractRgb;
+    bool hasFrost = u_frost.w > 0.5 && u_frost.x > 0.001;
+
+    if (hasFrost) {
+        // Frosted body (directional Lighten in Light mode, directional Darken in Dark mode).
+        float3 frostRgb;
+        if (hairline < 0.999) {
+            float op = clamp(u_frost.x, 0.0, 1.0);
+            float k = u_frost.y;
+            float2 pCloud = fragCoord + displacement * 0.35;
+            float3 cloud = sampleCloud(pCloud);
+            if (op >= 0.999) {
+                frostRgb = cloud;
+            } else {
+                float3 ghost = sampleGhost(fragCoord + displacement, u_frost.z);
+                if (u_face.y > u_face.x && abs(k) > 0.001) {
+                    float3 normalFill = mix(ghost, cloud, op);
+                    float dirStrength = clamp(abs(k) / 0.40, 0.0, 1.0)
+                                      * (k > 0.0 ? 0.90 : 0.75);
+                    float3 dirTarget = k > 0.0 ? max(normalFill, cloud) : min(normalFill, cloud);
+                    frostRgb = mix(normalFill, dirTarget, dirStrength);
+                } else {
+                    float3 held = k > 0.0 ? max(ghost, cloud - k)
+                                : k < 0.0 ? min(ghost, cloud - k)
+                                : ghost;
+                    frostRgb = mix(held, cloud, op);
+                }
+            }
+        } else {
+            frostRgb = float3(0.0);
+        }
+
+        if (hairline > 0.001) {
+            float2 tangent = float2(-rimN.y, rimN.x) * 0.5;
+            float3 hRgb = (sampleSharp(hairlinePos)
+                         + sampleSharp(hairlinePos + tangent)
+                         + sampleSharp(hairlinePos - tangent)) / 3.0;
+            refractRgb = mix(frostRgb, hRgb, hairline);
+        } else {
+            refractRgb = frostRgb;
+        }
+    } else {
+        // Clear or un-frosted glass (Prominent / Tinted / Clear style).
+        float2 samplePos = mix(fragCoord + displacement, hairlinePos, bodyHairline);
+        refractRgb = sampleSharp(samplePos);
+        if (bodyHairline > 0.001) {
+            float2 tangent = float2(-rimN.y, rimN.x) * 0.5;
+            float3 side = sampleSharp(samplePos + tangent) + sampleSharp(samplePos - tangent);
+            refractRgb = mix(refractRgb, (refractRgb + side) / 3.0, bodyHairline);
+        }
+    }
+
+    float backdropLuma = clamp(dot(refractRgb, LUMA_WEIGHTS), 0.0, 1.0);
+    bool useFaceModel = (u_face.y > u_face.x) && (bodyMode < 0.5);
+    float glassChroma = max(max(u_glassColor.r, u_glassColor.g), u_glassColor.b)
+                      - min(min(u_glassColor.r, u_glassColor.g), u_glassColor.b);
+    bool hasChromaticTint = (glassChroma > 0.04) && (u_glassColor.a > 0.001);
+
+    float3 finalRgb = refractRgb;
+
+    if (useFaceModel) {
+        if (hairline < 0.999) {
+            float faceL = backdropLuma;
+            float mappedL = u_face.x + (u_face.y - u_face.x) * faceL;
+            float3 liftedRgb = float3(mappedL) + (refractRgb - float3(faceL)) * u_faceExtra.x;
+            float3 faceRgb;
+
+            if (u_face.y > 1.0001) {
+                // iOS 27 Dark extended-range quadratic luminance roll-off:
+                // preserves vivid stained-glass chroma while holding deep smoked obsidian luminance.
+                float3 posLifted = max(liftedRgb, float3(0.0));
+                float targetL = u_face.x
+                    + (u_face.y - u_face.x) * faceL * mix(1.0, u_face.z, faceL);
+                faceRgb = clamp(posLifted * (targetL / max(mappedL, 0.001)), 0.0, 1.0);
+            } else {
+                faceRgb = clamp(liftedRgb, 0.0, 1.0);
+                float outL = dot(faceRgb, LUMA_WEIGHTS);
+                if (u_face.z > 0.001 && outL > u_face.z) {
+                    faceRgb *= u_face.z / max(outL, 0.001);
+                }
+            }
+
+            if (u_face.w > 0.001) {
+                faceRgb = mix(faceRgb, float3(1.0), u_face.w);
+            } else if (u_face.w < -0.001) {
+                faceRgb = mix(faceRgb, float3(0.0), -u_face.w);
+            }
+
+            // Large-platter edge bleed (h > 64 pt): subtle inward frosted glow/smoke at the rim.
+            if (u_faceExtra.y > 0.001 && u_thickness > 0.01) {
+                float bleedBand = 1.0 - smoothstep(0.0, u_thickness * 1.4, rimPt);
+                float bleedMix = bleedBand * bleedBand * u_faceExtra.y * 0.35;
+                float3 bleedTarget = u_faceExtra.z >= 0.0
+                    ? clamp(float3(0.9 + 0.1 * faceL) + (refractRgb - float3(faceL)) * 1.2, 0.0, 1.0)
+                    : clamp(float3(0.125 + 0.375 * min(faceL, u_face.z)) + (refractRgb - float3(faceL)), 0.0, 1.0);
+                faceRgb = mix(faceRgb, bleedTarget, bleedMix);
+            }
+
+            finalRgb = mix(faceRgb, refractRgb, hairline);
+        }
+
+        if (hasChromaticTint) {
+            float4 tint = float4(u_glassColor.rgb, u_glassColor.a * (1.0 - hairline));
+            finalRgb = applyGlassColorBracketed(finalRgb, tint);
+        }
+    } else {
+        // Clear / Prominent direct alpha tint (exact Apple design-token hex fill + specular rim).
+        float effAlpha = u_glassColor.a * (1.0 - bodyHairline);
+        finalRgb = mix(refractRgb, u_glassColor.rgb, effAlpha);
+        finalRgb = applySaturation(finalRgb, mix(u_saturation, 1.0, bodyHairline));
+
+        if (isClearGlass) {
+            float clearLift = (0.126 - 0.043 * backdropLuma)
+                            * (1.0 - clamp(u_glassColor.a, 0.0, 1.0))
+                            * (1.0 - bodyHairline);
+            finalRgb = clamp(finalRgb + float3(clearLift), 0.0, 1.0);
+        }
+    }
+
+    // Hemisphere meniscus absorption (subtle 0.035 edge depth, light-modulated).
+    if (u_edgeAbsorption > 0.001 && normalizedHeight < 0.999 && u_thickness >= 0.01) {
+        float rRim = clamp(1.0 - normalizedHeight, 0.0, 1.0);
+        float rimThickness = 1.0 - sqrt(max(0.0, 1.0 - rRim * rRim));
+        float dirScale = mix(1.4, 0.6, litness * 0.5 + 0.5);
+        float absorption = 1.0 - sqrt(max(0.0, rimThickness)) * u_edgeAbsorption * dirScale;
+        finalRgb *= max(0.0, absorption);
+    }
+
+    // Interactive touch-driven rim specular glint (active only when pressed/hovered).
+    if (u_touchIntensity > 0.001 && rimPt < u_thickness) {
+        float2 toFrag = fragCoord - u_touchPos;
+        float touchDist = length(toFrag);
+        float touchRadius = max(70.0, min(u_halfSize.x, u_halfSize.y) * 3.0);
+        float distFactor = smoothstep(touchRadius, 0.0, touchDist);
+        if (distFactor > 0.001 && touchDist > 0.5) {
+            float rimTouchDot = max(0.0, dot(rimN, toFrag / touchDist));
+            float r2 = rimTouchDot * rimTouchDot;
+            float tSpec = r2 * r2 * r2 * distFactor;
+            float edgeFactor = 1.0 - smoothstep(0.0, 0.65, normalizedHeight);
+            float tRaw = tSpec * u_touchIntensity * max(u_rimConfig.y * 0.35, 0.25) * 2.5;
+            float tBright = (tRaw / (1.0 + tRaw)) * edgeFactor;
+            finalRgb = mix(finalRgb, getHighlightColor(refractRgb), tBright);
+        }
+    }
+
+    // iOS 27 vertical cos^3 specular rim lobes (bright silvery top/bottom arcs).
+    if (u_rimConfig.y > 0.001 && rimPt < 10.0) {
+        float lit = max(litness, 0.0);
+        float opp = max(-litness, 0.0);
+        float rimLight;
+        if (isClearGlass) {
+            float clearLobe = lit * lit * lit + opp * opp * opp;
+            float clearLip = 0.33 * exp(-rimPt / 0.8) * (1.0 - smoothstep(0.75, 1.08, rimPt));
+            float clearTail = 0.13 * exp(-rimPt / 2.0);
+            rimLight = u_rimConfig.y * clearLobe * (clearLip + clearTail) * (1.0 - bodyHairline);
+        } else {
+            float lobe = 1.0 * lit * lit * lit + 0.85 * opp * opp * opp;
+            float insetPt = max(0.0, rimPt - 0.75);
+            float core = exp(-insetPt / 0.5);
+            float tail = exp(-insetPt / 2.6667);
+            float bodyLuma = clamp(dot(finalRgb, LUMA_WEIGHTS), 0.0, 1.0);
+            float ease = pow(max(1.0 - bodyLuma, 0.0), 0.3);
+            rimLight = u_rimConfig.y * lobe * ease * (0.175 * core + 0.035 * tail) * (1.0 - hairline);
+        }
+        finalRgb = clamp(finalRgb + float3(rimLight), 0.0, 1.0);
+    }
+
+    // iOS 27 half-point directional linear-burn hairline (strongest on sides, dissolves into top/bottom lobes).
+    if (hairline > 0.001 && u_rimConfig.x > 0.001) {
+        float shade = u_rimConfig.x * 0.314 * mix(u_rimConfig.z, 1.0, clearAcross);
+        finalRgb = max(finalRgb - float3(shade * hairline), 0.0);
+    }
+
+    return half4(half3(finalRgb * alpha), half(alpha));
+}

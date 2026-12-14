@@ -1,0 +1,272 @@
+// Apple iOS 27 _UILiquidLensView Crystal Lifted Lens Shader (SkSL)
+// Faithful port of sdegenaar/liquid_glass_widgets (liquid_glass_render.frag):
+//   - Mode 0 (Compact Thumb Lens — GlassSwitch & GlassSlider):
+//       * Exact capsule/stadium SDF (crystal clear, blur = 0)
+//       * Paraxial refraction (n = 1.38 switch / 1.07 slider)
+//       * Switch concave platter pinch (15.5pt H, 29.5pt V) leaving crisp 8.5pt glass lip
+//       * Outer 0.35..1.75pt meniscus ring (inward 4.8pt track catch)
+//       * Dark-mode diffuse interior lift (+0.105 * (1 - backdropLuma)) lifting #1C1C1E -> #343436
+//       * Top inner trough keyShade + bright cos^3 vertical specular lobes (1.32x boost)
+//   - Mode 1 (Bar Indicator Native Lens — GlassTabBar & GlassSegmentedControl):
+//       * Exact nativeLens outward displacement (+9.0pt across 36.0pt bevel, 0.5 ovalization)
+//       * Strict capsule-clamped backdrop sampling (native edge smear, zero exterior bleed)
+//       * 5-tap continuous spectral RGB chromatic aberration along normalized (rel.y, rel.x)
+//       * Top inner trough keyShade + bright cos^3 vertical specular lobes + directional hairline
+
+uniform shader u_bg;
+
+uniform float u_dpr;
+uniform float2 u_center;       // lens center in local DIPs
+uniform float2 u_halfSize;     // (width/2, height/2) in DIPs
+uniform float u_radius;        // capsule corner radius in DIPs (clamped to min(halfSize))
+
+// Optical mode & lens geometry:
+//   x: mode (0 = compact thumb lens, 1 = bar indicator nativeLens)
+//   y: thickness in DIPs (default 28.0)
+//   z: refractiveIndex (1.38 switch / 1.07 slider / 1.17 bar)
+//   w: pinchStrength (1.0 switch lifted, 0.0 slider, 0.0 when mode == 1)
+uniform float4 u_lensMode;
+
+// Compact thumb pinch dimensions in DIPs (default 15.5, 29.5 for UISwitch):
+uniform float2 u_pinchDip;
+
+// Bar indicator nativeLens warp (mode == 1):
+//   x: backdropDisplacement (+9.0 * lift)
+//   y: backdropBevel (36.0)
+//   z: ovalization (0.5)
+//   w: lift (0..1)
+uniform float4 u_nativeLens;
+
+// Bar indicator 5-tap spectral chromatic aberration (mode == 1):
+//   x: aberration (2.7 * lift for TabBar, 1.7 * lift for SegmentedControl)
+//   y: aberrationBand (14.0 for TabBar, 8.8 for SegmentedControl)
+uniform float2 u_aberration;
+
+// Rim config:
+//   x: rimShade (1.0)
+//   y: rimLight (1.0)
+//   z: rimShadeEnds (0.56)
+//   w: isDark (0 = light, 1 = dark)
+uniform float4 u_rimConfig;
+
+const float3 LUMA_WEIGHTS = float3(0.2126, 0.7152, 0.0722);
+
+float capsuleSDF(float2 p, float2 halfSize, float radius, out float2 rimNormal) {
+    float r = min(radius, min(halfSize.x, halfSize.y));
+    float2 q = abs(p) - halfSize + float2(r);
+    float sd = length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+    float2 s = float2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
+    if (q.x > 0.0 && q.y > 0.0) {
+        rimNormal = normalize(q) * s;
+    } else if (q.x > q.y) {
+        rimNormal = float2(s.x, 0.0);
+    } else {
+        rimNormal = float2(0.0, s.y);
+    }
+    return sd;
+}
+
+float3 sampleBg(float2 pos) {
+    half4 c = u_bg.eval(pos);
+    float a = float(c.a);
+    return a > 0.001 ? clamp(float3(c.rgb) / a, 0.0, 1.0) : float3(c.rgb);
+}
+
+// Clamps a DIP sample point strictly inside the lens capsule silhouette (inset by 1pt)
+// so outward warp smears the edge cleanly without grabbing outside neighbor glyphs.
+float2 clampToCapsule(float2 pt, float2 center, float2 seg, float rIn) {
+    float2 rel = pt - center;
+    float2 spine = clamp(rel, -seg, seg);
+    float2 delta = rel - spine;
+    float dist = length(delta);
+    if (dist > rIn && dist > 1e-5) {
+        return center + spine + delta * (rIn / dist);
+    }
+    return pt;
+}
+
+half4 main(float2 fragCoord) {
+    float2 p = fragCoord - u_center;
+    float2 halfSize = max(u_halfSize, float2(1.0));
+    float radius = min(u_radius, min(halfSize.x, halfSize.y));
+
+    float2 rimN;
+    float sd = capsuleSDF(p, halfSize, radius, rimN);
+
+    // Clear interactive lens AA ramp (uNativeEdge == 2): ~1.0pt smooth AA + 1/3 pt hairline pad.
+    float aaWidth = max(0.85 / max(u_dpr, 1.0), 0.65);
+    float sdN = sd - (1.0 / 3.0);
+    float alpha = smoothstep(aaWidth, -aaWidth, sdN);
+    if (alpha < 0.004) {
+        return half4(0.0);
+    }
+
+    bool isBarLens = u_lensMode.x > 0.5;
+    float thickness = max(u_lensMode.y, 1.0);
+    float refractiveIndex = u_lensMode.z;
+    float pinch = isBarLens ? 0.0 : clamp(u_lensMode.w, 0.0, 1.0);
+
+    float rimPt = clamp(-sdN, 0.0, thickness);
+    float rimProgress = clamp(rimPt / thickness, 0.0, 1.0);
+    float normalizedHeight = sqrt(max(0.0, rimProgress * (2.0 - rimProgress)));
+
+    // Normalized [0, 1] UV within the lens bounding box for topTrough and pinch.
+    float2 geomUV = clamp((p / (2.0 * halfSize)) + float2(0.5), 0.0, 1.0);
+
+    // Half-point iOS 27 hairline at outer 0.25..0.67 pt.
+    float hairline = 0.0;
+    if (u_rimConfig.x > 0.001 || u_rimConfig.y > 0.001) {
+        hairline = (1.0 - smoothstep(0.25, 0.6667, rimPt))
+                 * (1.0 - step(0.999, normalizedHeight));
+    }
+
+    float3 refractRgb;
+
+    if (isBarLens) {
+        // --- Mode 1: Native Bar Indicator Lens (GlassTabBar / GlassSegmentedControl) ---
+        float2 ellipseN = p / (halfSize * halfSize);
+        float eLen = length(ellipseN);
+        ellipseN = eLen > 1e-6 ? (ellipseN / eLen) : rimN;
+        float2 warpDir = mix(rimN, ellipseN, u_nativeLens.z);
+        float wLen = length(warpDir);
+        warpDir = wLen > 1e-6 ? (warpDir / wLen) : rimN;
+
+        float d = max(-sd, 0.0);
+        float t = clamp(1.0 - d / max(u_nativeLens.y, 1.0), 0.0, 1.0);
+        float profile = 1.0 - sqrt(max(0.0, 1.0 - t * t));
+        float2 basePoint = fragCoord + warpDir * (u_nativeLens.x * profile);
+
+        float2 seg = halfSize - float2(radius);
+        float rIn = max(radius - 1.0, 0.5);
+        float3 greenRgb = sampleBg(clampToCapsule(basePoint, u_center, seg, rIn));
+        refractRgb = greenRgb;
+
+        // 5-tap continuous spectral chromatic aberration along normalized (rel.y, rel.x).
+        if (u_aberration.x > 0.005) {
+            float amount = u_aberration.x * clamp(1.0 - d / max(u_aberration.y, 1.0), 0.0, 1.0);
+            if (amount > 0.01) {
+                float2 rel = p / halfSize;
+                float2 dir = float2(rel.y, rel.x);
+                float dirLen = length(dir);
+                dir = dirLen > 1e-4 ? (dir / dirLen) : float2(0.0);
+                float2 pointStep = dir * (amount * 0.65);
+
+                float3 sum = float3(0.0);
+                for (int i = 0; i < 5; i++) {
+                    float st = float(i) * 0.5 - 1.0;
+                    float3 w = max(float3(0.0),
+                                   float3(1.0) - abs(float3(st) - float3(1.0, 0.0, -1.0)) / 1.2);
+                    float3 tapRgb = (i == 2)
+                        ? greenRgb
+                        : sampleBg(clampToCapsule(basePoint + pointStep * st, u_center, seg, rIn));
+                    sum += tapRgb * w;
+                }
+                const float3 invWeights = float3(0.57142857, 0.4, 0.57142857);
+                refractRgb = sum * invWeights;
+            }
+        }
+    } else {
+        // --- Mode 0: Compact Thumb Lens (GlassSwitch & GlassSlider) ---
+        float nCos = max(thickness - rimPt, 0.0) / thickness;
+        float2 normalXY = rimN * nCos;
+        float baseHeight = thickness * 8.0;
+        float2 displacement = -normalXY * (refractiveIndex - 1.0) * nCos * baseHeight;
+
+        float maxReach = min(halfSize.x, halfSize.y);
+        float reachSq = dot(displacement, displacement);
+        if (reachSq > maxReach * maxReach) {
+            displacement *= maxReach / sqrt(reachSq);
+        }
+
+        // Concave platter pinch + outer 0.35..1.75pt inward 4.8pt meniscus band (UISwitch).
+        float2 pinchShift = float2(0.0);
+        if (pinch > 0.001) {
+            float meniscusBand = smoothstep(0.35, 0.75, rimPt)
+                               * (1.0 - smoothstep(1.15, 1.75, rimPt));
+            float2 meniscusDisp = (-rimN) * (4.8 * meniscusBand);
+            displacement = mix(displacement, meniscusDisp, pinch);
+
+            // Separable L4 horizontal + linear vertical pinch so pinched track stays straight
+            // horizontally with crisp ~8.5pt top/bottom glass lips and ~11pt end-cap moat.
+            float2 centered = geomUV - float2(0.5);
+            float2 absC = abs(centered) * 2.0;
+            float x2 = absC.x * absC.x;
+            float y2 = absC.y * absC.y;
+            float squircleDist = sqrt(sqrt(x2 * x2 + y2 * y2));
+            float pinchRampX = smoothstep(0.0, 1.0, squircleDist);
+            float pinchRampY = smoothstep(0.0, 1.0, absC.y);
+            float pinchRimGate = smoothstep(1.8, 5.2, rimPt);
+
+            pinchShift = float2(centered.x * pinchRampX, centered.y * pinchRampY)
+                       * pinchRimGate * pinch * u_pinchDip * (1.0 - hairline);
+        }
+
+        // Hairline samples 0.833pt outside the shape so the outer edge sits on crisp backdrop.
+        float2 outward = rimN * 0.8333;
+        displacement = mix(displacement, outward, hairline);
+
+        float2 samplePos = fragCoord + pinchShift + displacement;
+        refractRgb = sampleBg(samplePos);
+
+        if (hairline > 0.001) {
+            float2 tangent = float2(-rimN.y, rimN.x) * 0.5;
+            float3 side = sampleBg(samplePos + tangent) + sampleBg(samplePos - tangent);
+            refractRgb = mix(refractRgb, (refractRgb + side) / 3.0, hairline);
+        }
+    }
+
+    float backdropLuma = clamp(dot(refractRgb, LUMA_WEIGHTS), 0.0, 1.0);
+    float3 finalRgb = refractRgb;
+
+    // _UILiquidLensView top shadow trough + compact-thumb diffuse interior lift:
+    // Lifts dark card #1C1C1E -> luminous smoked crystal #343436 while leaving white untouched.
+    float topTrough = smoothstep(0.04, 0.16, geomUV.y)
+                    * (1.0 - smoothstep(0.22, 0.52, geomUV.y))
+                    * smoothstep(1.5, 3.5, rimPt);
+    if (!isBarLens) {
+        float lensLift = 0.105 * (1.0 - 0.45 * topTrough)
+                       * clamp(u_rimConfig.y, 0.0, 1.0)
+                       * (1.0 - backdropLuma)
+                       * (1.0 - hairline);
+        finalRgb = clamp(finalRgb + float3(lensLift), 0.0, 1.0);
+    }
+    float keyShade = 0.025 * topTrough * backdropLuma * (1.0 - hairline);
+    finalRgb = max(finalRgb - float3(keyShade), 0.0);
+
+    // Vertical cos^3 specular rim lobes (lightAngle = +pi/2 -> lightDir = (0, -1)):
+    // litWeight = 0.84 (top), oppWeight = 1.02 (bottom), 1.32x clear-indicator boost!
+    float litness = dot(rimN, float2(0.0, -1.0));
+    if (u_rimConfig.y > 0.001 && rimPt < 10.0) {
+        float lit = max(litness, 0.0);
+        float opp = max(-litness, 0.0);
+        float lobe = 0.84 * lit * lit * lit + 1.02 * opp * opp * opp;
+        float insetPt = max(0.0, rimPt - 0.75);
+        float core = exp(-insetPt / 0.5);
+        float tail = exp(-insetPt / 2.6667);
+        float bodyLuma = clamp(dot(finalRgb, LUMA_WEIGHTS), 0.0, 1.0);
+        float ease = pow(max(1.0 - bodyLuma, 0.0), 0.3);
+        float rimLight = u_rimConfig.y * 1.32 * lobe * ease
+                       * (0.175 * core + 0.055 * tail) * (1.0 - hairline);
+        finalRgb = clamp(finalRgb + float3(rimLight), 0.0, 1.0);
+    }
+
+    // Clear-indicator directional hairline (cos^3.5 around sides, bright-backdrop adaptive).
+    if (hairline > 0.001 && (u_rimConfig.x > 0.001 || u_rimConfig.y > 0.001)) {
+        float acrossRaw = max(1.0 - litness * litness, 0.0);
+        float acrossSqrt = sqrt(acrossRaw);
+        float across = acrossRaw * acrossSqrt * sqrt(acrossSqrt);
+        float brightBackdrop = smoothstep(0.35, 0.70, backdropLuma);
+        float effRimShade = mix(
+            u_rimConfig.x,
+            max(u_rimConfig.x, u_rimConfig.y * 1.15) * 1.12,
+            brightBackdrop);
+        float effShadeEnds = mix(
+            u_rimConfig.z * 0.35,
+            max(u_rimConfig.z, 0.68),
+            brightBackdrop);
+        float shade = effRimShade * 0.314 * mix(effShadeEnds, 1.0, across);
+        finalRgb = max(finalRgb - float3(shade * hairline), 0.0);
+    }
+
+    return half4(half3(finalRgb * alpha), half(alpha));
+}

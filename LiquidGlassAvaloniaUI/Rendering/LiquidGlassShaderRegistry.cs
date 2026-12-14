@@ -20,6 +20,9 @@ internal static class LiquidGlassShaderRegistry
     private static SKRuntimeEffect? s_group;
     private static SKRuntimeEffect? s_kawaseDown;
     private static SKRuntimeEffect? s_kawaseUp;
+    private static SKRuntimeEffect? s_chrome;
+    private static SKRuntimeEffect? s_lens;
+    private static SKRuntimeEffect? s_contentWarp;
     private static string? s_lastErrors;
 
     public static SKRuntimeEffect? Shadow { get { EnsureLoaded(); return s_shadow; } }
@@ -27,6 +30,9 @@ internal static class LiquidGlassShaderRegistry
     public static SKRuntimeEffect? Group { get { EnsureLoaded(); return s_group; } }
     public static SKRuntimeEffect? KawaseDown { get { EnsureLoaded(); return s_kawaseDown; } }
     public static SKRuntimeEffect? KawaseUp { get { EnsureLoaded(); return s_kawaseUp; } }
+    public static SKRuntimeEffect? Chrome { get { EnsureLoaded(); return s_chrome; } }
+    public static SKRuntimeEffect? Lens { get { EnsureLoaded(); return s_lens; } }
+    public static SKRuntimeEffect? ContentWarp { get { EnsureLoaded(); return s_contentWarp; } }
     public static string? CompilationErrors { get { EnsureLoaded(); return s_lastErrors; } }
 
     public static void EnsureLoaded()
@@ -45,6 +51,9 @@ internal static class LiquidGlassShaderRegistry
             s_group = Compile("LiquidGlassGroup.sksl", errors);
             s_kawaseDown = Compile("KawaseDown.sksl", errors);
             s_kawaseUp = Compile("KawaseUp.sksl", errors);
+            s_chrome = Compile("LiquidGlassChrome.sksl", errors);
+            s_lens = Compile("LiquidGlassLens.sksl", errors);
+            s_contentWarp = Compile("LiquidGlassContentWarp.sksl", errors);
             s_lastErrors = errors.Count > 0 ? string.Join(" | ", errors) : null;
             s_initialized = true;
         }

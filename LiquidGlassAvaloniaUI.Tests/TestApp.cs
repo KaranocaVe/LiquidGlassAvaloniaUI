@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
-using Avalonia.Themes.Simple;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 
 namespace LiquidGlassAvaloniaUI.Tests;
 
@@ -8,14 +9,15 @@ public class TestApp : Application
 {
     public TestApp()
     {
-        Styles.Add(new SimpleTheme());
+        RequestedThemeVariant = ThemeVariant.Dark;
+        Styles.Add(new FluentTheme());
     }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApp>()
         .UseSkia()
+        .WithInterFont()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions
         {
             UseHeadlessDrawing = false
         });
 }
-

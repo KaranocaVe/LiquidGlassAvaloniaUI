@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **components:** add 29 iOS 26/27 Liquid Glass UI components, vector symbols, and NuGet XMLNS ([497ea9c](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/497ea9c656cead0578bb8c9c87c94e582a39436d))
+* **demo:** migrate Demo UI to Liquid Glass components and add Components Gallery ([9a46a0f](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/9a46a0f1c9761d658043d88518a80fca623747f4))
+* **shaders:** add iOS 27 CoreAnimation chrome, liquid lens, and content-warp SkSL pipelines ([c032a9b](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/c032a9bf94921437942617e1a726aa817051a44f))
+
 ## [1.0.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v0.2.0...v1.0.0) (2026-12-14)
 
 

@@ -1,8 +1,10 @@
 using System;
+using System.Runtime.InteropServices;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using LiquidGlassAvaloniaUI.Geometry;
 using LiquidGlassAvaloniaUI.Rendering;
+using SkiaSharp;
 using Xunit;
 
 namespace LiquidGlassAvaloniaUI.Tests;
@@ -21,6 +23,9 @@ public class ShaderAndGeometryTests
         Assert.NotNull(LiquidGlassShaderRegistry.Group);
         Assert.NotNull(LiquidGlassShaderRegistry.KawaseDown);
         Assert.NotNull(LiquidGlassShaderRegistry.KawaseUp);
+        Assert.NotNull(LiquidGlassShaderRegistry.Chrome);
+        Assert.NotNull(LiquidGlassShaderRegistry.Lens);
+        Assert.NotNull(LiquidGlassShaderRegistry.ContentWarp);
     }
 
     [Fact]
@@ -94,4 +99,136 @@ public class ShaderAndGeometryTests
         Assert.Equal(LiquidGlassRenderParams.Frosted.ShadowIntensity, p.ShadowIntensity);
         Assert.Equal(LiquidGlassRenderParams.Frosted.FresnelIntensity, p.FresnelIntensity);
     }
+
+    [AvaloniaFact]
+    public void New_iOS27_shaders_compile_and_draw_on_Metal_GPU_on_macOS()
+    {
+        if (!OperatingSystem.IsMacOS())
+            return;
+
+        IntPtr device = MTLCreateSystemDefaultDevice();
+        if (device == IntPtr.Zero)
+            return;
+
+        IntPtr queue = ObjCMsgSend(device, SelRegisterName("newCommandQueue"));
+        if (queue == IntPtr.Zero)
+            return;
+
+        try
+        {
+            using var backend = new GRMtlBackendContext { DeviceHandle = device, QueueHandle = queue };
+            using var grContext = GRContext.CreateMetal(backend);
+            if (grContext is null)
+                return;
+
+            LiquidGlassShaderRegistry.EnsureLoaded();
+            Assert.Null(LiquidGlassShaderRegistry.CompilationErrors);
+
+            var info = new SKImageInfo(240, 120, SKColorType.Rgba8888, SKAlphaType.Premul);
+            using var bgSurface = SKSurface.Create(grContext, true, info);
+            Assert.NotNull(bgSurface);
+            bgSurface!.Canvas.Clear(new SKColor(40, 120, 255));
+            using var bgImage = bgSurface.Snapshot();
+            using var bgShader = SKShader.CreateImage(bgImage, SKShaderTileMode.Clamp, SKShaderTileMode.Clamp);
+
+            using var outSurface = SKSurface.Create(grContext, true, info);
+            Assert.NotNull(outSurface);
+            var canvas = outSurface!.Canvas;
+
+            // 1. Draw LiquidGlassChrome.sksl on Metal GPU
+            var chrome = LiquidGlassShaderRegistry.Chrome!;
+            using (var u = new SKRuntimeEffectUniforms(chrome))
+            using (var c = new SKRuntimeEffectChildren(chrome))
+            {
+                u["u_dpr"] = 2.0f;
+                u["u_center"] = new[] { 120f, 60f };
+                u["u_halfSize"] = new[] { 100f, 32f };
+                u["u_radius"] = 32f;
+                u["u_isCircle"] = 0f;
+                u["u_cornerHorizontal"] = new[] { 0f, 0f, 0f, 0f };
+                u["u_cornerVertical"] = new[] { 0f, 0f, 0f, 0f };
+                u["u_thickness"] = 10.67f;
+                u["u_refractiveIndex"] = 1.24f;
+                u["u_edgeAbsorption"] = 0.035f;
+                u["u_frost"] = new[] { 0.50f, 0.40f, 0.80f, 1.0f };
+                u["u_face"] = new[] { 0.40f, 0.97f, 0.97f, 0.20f };
+                u["u_faceExtra"] = new[] { 1.20f, 0.0f, 1.0f, 0.0f };
+                u["u_glassColor"] = new[] { 0.97f, 0.97f, 0.97f, 0.53f };
+                u["u_saturation"] = 2.1f;
+                u["u_rimConfig"] = new[] { 1.0f, 1.0f, 0.30f, 0.0f };
+                u["u_lightDir"] = new[] { 0f, -1f };
+                u["u_touchPos"] = new[] { 0f, 0f };
+                u["u_touchIntensity"] = 0f;
+                c["u_bg"] = bgShader;
+                c["u_blurredBg"] = bgShader;
+
+                using var shader = chrome.ToShader(u, c);
+                Assert.NotNull(shader);
+                using var paint = new SKPaint { Shader = shader };
+                canvas.Clear(SKColors.Transparent);
+                canvas.DrawRect(0, 0, 240, 120, paint);
+            }
+
+            // 2. Draw LiquidGlassLens.sksl on Metal GPU
+            var lens = LiquidGlassShaderRegistry.Lens!;
+            using (var u = new SKRuntimeEffectUniforms(lens))
+            using (var c = new SKRuntimeEffectChildren(lens))
+            {
+                u["u_dpr"] = 2.0f;
+                u["u_center"] = new[] { 120f, 60f };
+                u["u_halfSize"] = new[] { 48f, 34f };
+                u["u_radius"] = 34f;
+                u["u_lensMode"] = new[] { 1.0f, 9.33f, 1.17f, 0.0f };
+                u["u_pinchDip"] = new[] { 15.5f, 29.5f };
+                u["u_nativeLens"] = new[] { 9.0f, 36.0f, 0.5f, 1.0f };
+                u["u_aberration"] = new[] { 2.7f, 14.0f };
+                u["u_rimConfig"] = new[] { 1.0f, 1.0f, 0.56f, 0.0f };
+                c["u_bg"] = bgShader;
+
+                using var shader = lens.ToShader(u, c);
+                Assert.NotNull(shader);
+                using var paint = new SKPaint { Shader = shader };
+                canvas.DrawRect(0, 0, 240, 120, paint);
+            }
+
+            // 3. Draw LiquidGlassContentWarp.sksl on Metal GPU
+            var warp = LiquidGlassShaderRegistry.ContentWarp!;
+            using (var u = new SKRuntimeEffectUniforms(warp))
+            using (var c = new SKRuntimeEffectChildren(warp))
+            {
+                u["u_dpr"] = 2.0f;
+                u["u_lensCenter"] = new[] { 120f, 60f };
+                u["u_lensHalfSize"] = new[] { 48f, 34f };
+                u["u_warp"] = new[] { 34f, -17.5f, 11.2f, 0.5f };
+                u["u_aberration"] = new[] { 2.7f, 14.0f };
+                u["u_backdrop"] = new[] { 0.96f, 0.96f, 0.97f };
+                c["u_content"] = bgShader;
+
+                using var shader = warp.ToShader(u, c);
+                Assert.NotNull(shader);
+                using var paint = new SKPaint { Shader = shader };
+                canvas.DrawRect(0, 0, 240, 120, paint);
+            }
+
+            grContext.Flush();
+            using var readback = new SKBitmap(info);
+            Assert.True(outSurface.ReadPixels(info, readback.GetPixels(), info.RowBytes, 0, 0));
+            SKColor center = readback.GetPixel(120, 60);
+            Assert.True(center.Alpha > 200, $"Expected opaque Metal GPU shader output at center, got {center}");
+        }
+        finally
+        {
+            ObjCMsgSend(queue, SelRegisterName("release"));
+            ObjCMsgSend(device, SelRegisterName("release"));
+        }
+    }
+
+    [DllImport("/System/Library/Frameworks/Metal.framework/Metal")]
+    private static extern IntPtr MTLCreateSystemDefaultDevice();
+
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "sel_registerName")]
+    private static extern IntPtr SelRegisterName(string name);
+
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    private static extern IntPtr ObjCMsgSend(IntPtr receiver, IntPtr selector);
 }

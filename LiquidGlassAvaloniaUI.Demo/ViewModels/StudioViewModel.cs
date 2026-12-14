@@ -11,8 +11,9 @@ namespace LiquidGlassAvaloniaUI.Demo.ViewModels;
 public enum StudioTab
 {
     Studio = 0,
-    Showcase = 1,
-    Presets = 2
+    Components = 1,
+    Showcase = 2,
+    Presets = 3
 }
 
 public enum StudioBackdrop
@@ -79,6 +80,24 @@ public sealed class StudioViewModel : INotifyPropertyChanged
     private double _shadowExpand;
     private double _shadowOffsetY;
 
+    // Components Gallery interactive state
+    private bool _componentsLightMode;
+    private bool _componentsSolidCards = true;
+    private bool _notificationsEnabled = true;
+    private bool _lowPowerEnabled;
+    private double _continuousSlider = 0.52;
+    private double _steppedSlider = 0.75;
+    private int _selectedSegment;
+    private double _stepperValue = 4;
+    private int _currentPage = 1;
+    private int _selectedNavTab;
+    private bool _tabBarMinimized;
+    private bool _isDialogOpen;
+    private bool _isSheetOpen;
+    private bool _isToastOpen;
+    private string _toastMessage = "Liquid Glass toast notification triggered!";
+    private GlassToastType _toastType = GlassToastType.Success;
+
     // Telemetry
     private string _telemetryHeadline = "Zero-Copy GPU Pipeline";
     private string _telemetryDetail = "Avalonia 12.2 · SkiaSharp 3.119 · Ready";
@@ -99,16 +118,162 @@ public sealed class StudioViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _activeTab, value))
             {
+                OnPropertyChanged(nameof(ActiveTabIndex));
                 OnPropertyChanged(nameof(IsStudioTab));
+                OnPropertyChanged(nameof(IsComponentsTab));
                 OnPropertyChanged(nameof(IsShowcaseTab));
                 OnPropertyChanged(nameof(IsPresetsTab));
+                OnPropertyChanged(nameof(ChromeThemeVariant));
             }
         }
     }
 
+    public int ActiveTabIndex
+    {
+        get => (int)_activeTab;
+        set
+        {
+            int clamped = Math.Clamp(value, 0, 3);
+            ActiveTab = (StudioTab)clamped;
+        }
+    }
+
     public bool IsStudioTab => _activeTab == StudioTab.Studio;
+    public bool IsComponentsTab => _activeTab == StudioTab.Components;
     public bool IsShowcaseTab => _activeTab == StudioTab.Showcase;
     public bool IsPresetsTab => _activeTab == StudioTab.Presets;
+
+    // --- Components Gallery State ---
+
+    public bool ComponentsLightMode
+    {
+        get => _componentsLightMode;
+        set
+        {
+            if (SetField(ref _componentsLightMode, value))
+            {
+                OnPropertyChanged(nameof(ComponentsThemeVariant));
+                OnPropertyChanged(nameof(ChromeThemeVariant));
+            }
+        }
+    }
+
+    public Avalonia.Styling.ThemeVariant ComponentsThemeVariant =>
+        _componentsLightMode ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
+
+    public Avalonia.Styling.ThemeVariant ChromeThemeVariant =>
+        (_activeTab == StudioTab.Components && _componentsLightMode)
+            ? Avalonia.Styling.ThemeVariant.Light
+            : Avalonia.Styling.ThemeVariant.Dark;
+
+    public bool ComponentsSolidCards
+    {
+        get => _componentsSolidCards;
+        set
+        {
+            if (SetField(ref _componentsSolidCards, value))
+                OnPropertyChanged(nameof(ComponentsCardSurfaceStyle));
+        }
+    }
+
+    public GlassSurfaceStyle ComponentsCardSurfaceStyle =>
+        _componentsSolidCards ? GlassSurfaceStyle.Solid : GlassSurfaceStyle.Glass;
+
+    public bool NotificationsEnabled
+    {
+        get => _notificationsEnabled;
+        set => SetField(ref _notificationsEnabled, value);
+    }
+
+    public bool LowPowerEnabled
+    {
+        get => _lowPowerEnabled;
+        set => SetField(ref _lowPowerEnabled, value);
+    }
+
+    public double ContinuousSlider
+    {
+        get => _continuousSlider;
+        set
+        {
+            if (SetField(ref _continuousSlider, value))
+                OnPropertyChanged(nameof(ContinuousSliderLabel));
+        }
+    }
+
+    public string ContinuousSliderLabel => $"{Math.Round(_continuousSlider * 100):0}%";
+
+    public double SteppedSlider
+    {
+        get => _steppedSlider;
+        set
+        {
+            if (SetField(ref _steppedSlider, value))
+                OnPropertyChanged(nameof(SteppedSliderLabel));
+        }
+    }
+
+    public string SteppedSliderLabel => $"{Math.Round(_steppedSlider * 100):0}%";
+
+    public int SelectedSegment
+    {
+        get => _selectedSegment;
+        set => SetField(ref _selectedSegment, value);
+    }
+
+    public double StepperValue
+    {
+        get => _stepperValue;
+        set => SetField(ref _stepperValue, value);
+    }
+
+    public int CurrentPage
+    {
+        get => _currentPage;
+        set => SetField(ref _currentPage, value);
+    }
+
+    public int SelectedNavTab
+    {
+        get => _selectedNavTab;
+        set => SetField(ref _selectedNavTab, value);
+    }
+
+    public bool TabBarMinimized
+    {
+        get => _tabBarMinimized;
+        set => SetField(ref _tabBarMinimized, value);
+    }
+
+    public bool IsDialogOpen
+    {
+        get => _isDialogOpen;
+        set => SetField(ref _isDialogOpen, value);
+    }
+
+    public bool IsSheetOpen
+    {
+        get => _isSheetOpen;
+        set => SetField(ref _isSheetOpen, value);
+    }
+
+    public bool IsToastOpen
+    {
+        get => _isToastOpen;
+        set => SetField(ref _isToastOpen, value);
+    }
+
+    public string ToastMessage
+    {
+        get => _toastMessage;
+        set => SetField(ref _toastMessage, value);
+    }
+
+    public GlassToastType ToastType
+    {
+        get => _toastType;
+        set => SetField(ref _toastType, value);
+    }
 
     public StudioBackdrop ActiveBackdrop
     {
@@ -117,12 +282,23 @@ public sealed class StudioViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _activeBackdrop, value))
             {
+                OnPropertyChanged(nameof(ActiveBackdropIndex));
                 OnPropertyChanged(nameof(IsBackdropTahoe));
                 OnPropertyChanged(nameof(IsBackdropSunburst));
                 OnPropertyChanged(nameof(IsBackdropCloudLily));
                 OnPropertyChanged(nameof(IsBackdropHalfSplit));
                 OnPropertyChanged(nameof(IsBackdropOpticalStripes));
             }
+        }
+    }
+
+    public int ActiveBackdropIndex
+    {
+        get => (int)_activeBackdrop;
+        set
+        {
+            int clamped = Math.Clamp(value, 0, 4);
+            ActiveBackdrop = (StudioBackdrop)clamped;
         }
     }
 

@@ -78,37 +78,9 @@ public partial class MainView : UserControl
         vm.TelemetryDetail = $"{backend} ({snap.GpuSnapshots}g/{snap.CpuSnapshots}c)  ·  Blur: {blurMode}";
     }
 
-    private void OnTabClick(object? sender, RoutedEventArgs e)
-    {
-        if (ViewModel is not { } vm || sender is not Button { Tag: string tag })
-            return;
-
-        vm.ActiveTab = tag switch
-        {
-            "Showcase" => StudioTab.Showcase,
-            "Presets" => StudioTab.Presets,
-            _ => StudioTab.Studio
-        };
-    }
-
-    private void OnBackdropClick(object? sender, RoutedEventArgs e)
-    {
-        if (ViewModel is not { } vm || sender is not Button { Tag: string tag })
-            return;
-
-        vm.ActiveBackdrop = tag switch
-        {
-            "Sunburst" => StudioBackdrop.Sunburst,
-            "CloudLily" => StudioBackdrop.CloudLily,
-            "HalfSplit" => StudioBackdrop.HalfSplit,
-            "OpticalStripes" => StudioBackdrop.OpticalStripes,
-            _ => StudioBackdrop.Tahoe
-        };
-    }
-
     private void OnPresetClick(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is not { } vm || sender is not Button { Tag: string tag })
+        if (ViewModel is not { } vm || sender is not Control { Tag: string tag })
             return;
 
         if (Enum.TryParse<LiquidGlassPreset>(tag, out var preset))
@@ -117,7 +89,7 @@ public partial class MainView : UserControl
 
     private void OnOpenPresetInStudioClick(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is not { } vm || sender is not Button { Tag: string tag })
+        if (ViewModel is not { } vm || sender is not Control { Tag: string tag })
             return;
 
         if (Enum.TryParse<LiquidGlassPreset>(tag, out var preset))
@@ -130,7 +102,7 @@ public partial class MainView : UserControl
 
     private void OnTintSwatchClick(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is not { } vm || sender is not Button { Tag: string tag })
+        if (ViewModel is not { } vm || sender is not Control { Tag: string tag })
             return;
 
         switch (tag)
@@ -153,16 +125,66 @@ public partial class MainView : UserControl
         }
     }
 
-    private void OnToggleInspectorClick(object? sender, RoutedEventArgs e)
+    private void OnOpenDialogClick(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is { } vm)
-            vm.IsInspectorOpen = !vm.IsInspectorOpen;
+            vm.IsDialogOpen = true;
     }
 
-    private void OnToggleTypographyClick(object? sender, RoutedEventArgs e)
+    private void OnMenuOpenDialogClick(object? sender, EventArgs e)
     {
         if (ViewModel is { } vm)
-            vm.ShowTypography = !vm.ShowTypography;
+            vm.IsDialogOpen = true;
+    }
+
+    private void OnOpenSheetClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+            vm.IsSheetOpen = true;
+    }
+
+    private void TriggerSuccessToast()
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.ToastType = GlassToastType.Success;
+            vm.ToastMessage = "Triggered floating Liquid Glass toast notification!";
+            vm.IsToastOpen = false;
+            vm.IsToastOpen = true;
+        }
+    }
+
+    private void OnShowToastClick(object? sender, RoutedEventArgs e) => TriggerSuccessToast();
+
+    private void OnMenuToastClick(object? sender, EventArgs e) => TriggerSuccessToast();
+
+    private void OnToastDismissClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+            vm.IsToastOpen = false;
+    }
+
+    private void OnToggleTabMinimizeClick(object? sender, EventArgs e)
+    {
+        if (ViewModel is { } vm)
+            vm.TabBarMinimized = !vm.TabBarMinimized;
+    }
+
+    private void OnDialogResetClicked(object? sender, EventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.NotificationsEnabled = true;
+            vm.LowPowerEnabled = false;
+            vm.ContinuousSlider = 0.50;
+            vm.SteppedSlider = 0.75;
+            vm.SelectedSegment = 0;
+            vm.StepperValue = 4;
+            vm.ToastType = GlassToastType.Info;
+            vm.ToastMessage = "All component states reset to defaults.";
+            vm.IsToastOpen = false;
+            vm.IsToastOpen = true;
+        }
     }
 
     private void OnResetPositionsClick(object? sender, RoutedEventArgs e)

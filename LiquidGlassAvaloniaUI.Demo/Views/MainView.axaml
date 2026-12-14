@@ -7,75 +7,6 @@
              x:DataType="vm:StudioViewModel">
 
     <UserControl.Styles>
-        <Style Selector="Button.pill">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#D8E2F0" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="16" />
-            <Setter Property="Padding" Value="14,7" />
-            <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Button.pill:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#24FFFFFF" />
-        </Style>
-        <Style Selector="Button.pill.active">
-            <Setter Property="Background" Value="#3CFFFFFF" />
-            <Setter Property="Foreground" Value="#FFFFFFFF" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-
-        <Style Selector="Button.presetBtn">
-            <Setter Property="Background" Value="#18FFFFFF" />
-            <Setter Property="Foreground" Value="#DCE5F2" />
-            <Setter Property="BorderBrush" Value="#24FFFFFF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="8,7" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Button.presetBtn:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#2CFFFFFF" />
-        </Style>
-        <Style Selector="Button.presetBtn.active">
-            <Setter Property="Background" Value="#48FFFFFF" />
-            <Setter Property="BorderBrush" Value="#88FFFFFF" />
-            <Setter Property="Foreground" Value="#FFFFFFFF" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-
-        <Style Selector="Button.cardAction">
-            <Setter Property="Background" Value="#68101624" />
-            <Setter Property="Foreground" Value="#FFFFFFFF" />
-            <Setter Property="BorderBrush" Value="#48FFFFFF" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="10,8" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Button.cardAction:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#8A101624" />
-        </Style>
-
-        <Style Selector="Button.swatch">
-            <Setter Property="Width" Value="24" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="BorderBrush" Value="#88FFFFFF" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-
         <Style Selector="TextBlock.sec">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -93,9 +24,6 @@
             <Setter Property="Foreground" Value="#A8B8CE" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Slider.studio">
-            <Setter Property="Margin" Value="0,-2,0,2" />
         </Style>
     </UserControl.Styles>
 
@@ -201,201 +129,468 @@
                 </TextBlock.Effect>
             </TextBlock>
 
-            <!-- Collapsible Live Optical Inspector Sidebar -->
-            <glass:LiquidGlassSurface HorizontalAlignment="Right"
-                                      VerticalAlignment="Stretch"
-                                      Width="334"
-                                      Margin="0,72,18,18"
-                                      CornerRadius="26"
-                                      Preset="Dark"
-                                      BlurRadius="26"
-                                      Tint="#9410141D"
-                                      IsVisible="{Binding IsInspectorOpen}">
-                <Grid RowDefinitions="*,Auto">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  Margin="0,8,5,4"
-                                  Padding="18,8,14,10">
-                        <StackPanel Spacing="6">
-                            <!-- Presets -->
-                            <TextBlock Classes="sec" Text="PRESETS" Margin="0,2,0,4" />
-                            <UniformGrid Columns="3" Rows="2" ColumnSpacing="6" RowSpacing="6">
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetClear}" Content="Clear" Tag="Clear" Click="OnPresetClick" />
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetRegular}" Content="Regular" Tag="Regular" Click="OnPresetClick" />
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetFrosted}" Content="Frosted" Tag="Frosted" Click="OnPresetClick" />
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetDark}" Content="Dark" Tag="Dark" Click="OnPresetClick" />
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetLens}" Content="Lens" Tag="Lens" Click="OnPresetClick" />
-                                <Button Classes="presetBtn" Classes.active="{Binding IsPresetSubtle}" Content="Subtle" Tag="Subtle" Click="OnPresetClick" />
-                            </UniformGrid>
+            <!-- Collapsible Live Optical Inspector Sidebar (100% iOS 27 Liquid Glass Controls) -->
+            <ThemeVariantScope RequestedThemeVariant="Dark"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Stretch"
+                               IsVisible="{Binding IsInspectorOpen}">
+                <glass:GlassChromeSurface Width="346"
+                                          Margin="0,74,18,18"
+                                          CornerRadius="26"
+                                          IsOverlayPlatter="True">
+                    <Grid RowDefinitions="*,Auto">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Margin="0,8,4,4"
+                                      Padding="18,8,16,12">
+                            <StackPanel Spacing="6" ClipToBounds="False">
+                                <!-- Presets -->
+                                <TextBlock Classes="sec" Text="PRESETS" Margin="0,2,0,4" />
+                                <UniformGrid Columns="3" Rows="2" ColumnSpacing="7" RowSpacing="7">
+                                    <glass:GlassChip Label="Clear" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetClear, Mode=OneWay}" Tag="Clear" Click="OnPresetClick" />
+                                    <glass:GlassChip Label="Regular" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetRegular, Mode=OneWay}" Tag="Regular" Click="OnPresetClick" />
+                                    <glass:GlassChip Label="Frosted" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetFrosted, Mode=OneWay}" Tag="Frosted" Click="OnPresetClick" />
+                                    <glass:GlassChip Label="Dark" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetDark, Mode=OneWay}" Tag="Dark" Click="OnPresetClick" />
+                                    <glass:GlassChip Label="Lens" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetLens, Mode=OneWay}" Tag="Lens" Click="OnPresetClick" />
+                                    <glass:GlassChip Label="Subtle" IsSelectable="False" SurfaceStyle="Glass" HorizontalAlignment="Stretch" IsSelected="{Binding IsPresetSubtle, Mode=OneWay}" Tag="Subtle" Click="OnPresetClick" />
+                                </UniformGrid>
 
-                            <!-- Shape & Liquid Fusion -->
-                            <TextBlock Classes="sec" Text="SHAPE &amp; LIQUID FUSION" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Width" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeWidth, StringFormat='{}{0:0} px'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="100" Maximum="460" Value="{Binding ShapeWidth}" />
+                                <!-- Shape & Liquid Fusion -->
+                                <TextBlock Classes="sec" Text="SHAPE &amp; LIQUID FUSION" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Width" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeWidth, StringFormat='{}{0:0} px'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="100" Maximum="460" Value="{Binding ShapeWidth}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Height" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeHeight, StringFormat='{}{0:0} px'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="64" Maximum="320" Value="{Binding ShapeHeight}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Height" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeHeight, StringFormat='{}{0:0} px'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="64" Maximum="320" Value="{Binding ShapeHeight}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Corner Radius" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeCornerRadius, StringFormat='{}{0:0} px'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="120" Value="{Binding ShapeCornerRadius}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Corner Radius" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShapeCornerRadius, StringFormat='{}{0:0} px'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="120" Value="{Binding ShapeCornerRadius}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="G² Corner Smoothing" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding CornerSmoothing, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="1" Value="{Binding CornerSmoothing}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="G² Corner Smoothing" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding CornerSmoothing, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="1" Value="{Binding CornerSmoothing}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="SDF Merge Radius (smin)" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding MergeRadius, StringFormat='{}{0:0} px'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="90" Value="{Binding MergeRadius}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="SDF Merge Radius (smin)" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding MergeRadius, StringFormat='{}{0:0} px'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="90" Value="{Binding MergeRadius}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Spring Velocity Stretch" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding SpringSizeFactor, StringFormat='{}{0:0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="35" Value="{Binding SpringSizeFactor}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Spring Velocity Stretch" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding SpringSizeFactor, StringFormat='{}{0:0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="35" Value="{Binding SpringSizeFactor}" />
 
-                            <Grid ColumnDefinitions="*,*" Margin="0,4,0,2">
-                                <CheckBox Content="Orb (+)" IsChecked="{Binding ShowOrb}" FontSize="12" />
-                                <CheckBox Grid.Column="1" Content="3rd Droplet" IsChecked="{Binding ShowDroplet}" FontSize="12" />
-                            </Grid>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                    <TextBlock Classes="lbl" Text="Merging Orb (+)" />
+                                    <glass:GlassSwitch Grid.Column="1" IsChecked="{Binding ShowOrb}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,2">
+                                    <TextBlock Classes="lbl" Text="3rd Droplet" />
+                                    <glass:GlassSwitch Grid.Column="1" IsChecked="{Binding ShowDroplet}" />
+                                </Grid>
 
-                            <!-- Optics & Material -->
-                            <TextBlock Classes="sec" Text="OPTICS &amp; MATERIAL" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Blur Radius" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding BlurRadius, StringFormat='{}{0:0.0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding BlurRadius}" />
+                                <!-- Optics & Material -->
+                                <TextBlock Classes="sec" Text="OPTICS &amp; MATERIAL" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Blur Radius" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding BlurRadius, StringFormat='{}{0:0.0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="60" Value="{Binding BlurRadius}" />
 
-                            <CheckBox Content="Blur Edge (uncheck for sharp optical meniscus)"
-                                      IsChecked="{Binding BlurEdge}"
-                                      FontSize="11.5"
-                                      Margin="0,0,0,4" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,4">
+                                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Classes="lbl" Text="Blur Edge" />
+                                        <TextBlock Text="Off for sharp optical meniscus" FontSize="10.5" Foreground="#8FA2BC" />
+                                    </StackPanel>
+                                    <glass:GlassSwitch Grid.Column="1" IsChecked="{Binding BlurEdge}" />
+                                </Grid>
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Refraction Thickness" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionThickness, StringFormat='{}{0:0.0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding RefractionThickness}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Refraction Thickness" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionThickness, StringFormat='{}{0:0.0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="60" Value="{Binding RefractionThickness}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Refraction Distance" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionDistance, StringFormat='{}{0:0.000}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="0.16" Value="{Binding RefractionDistance}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Refraction Distance" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding RefractionDistance, StringFormat='{}{0:0.000}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="0.16" Value="{Binding RefractionDistance}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Index of Refraction (IOR)" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding IndexOfRefraction, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="1.01" Maximum="2.80" Value="{Binding IndexOfRefraction}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Index of Refraction (IOR)" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding IndexOfRefraction, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="1.01" Maximum="2.80" Value="{Binding IndexOfRefraction}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="RGB Dispersion" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding Dispersion, StringFormat='{}{0:0.0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="30" Value="{Binding Dispersion}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="RGB Dispersion" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding Dispersion, StringFormat='{}{0:0.0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="30" Value="{Binding Dispersion}" />
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Tint Opacity" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding TintAlpha, StringFormat='{}{0:0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="180" Value="{Binding TintAlpha}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Tint Opacity" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding TintAlpha, StringFormat='{}{0:0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="180" Value="{Binding TintAlpha}" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,4">
-                                <Button Classes="swatch" Background="#20FFFFFF" ToolTip.Tip="Clear" Tag="Clear" Click="OnTintSwatchClick" />
-                                <Button Classes="swatch" Background="#E6FFFFFF" ToolTip.Tip="Frost White" Tag="White" Click="OnTintSwatchClick" />
-                                <Button Classes="swatch" Background="#FF141822" ToolTip.Tip="Smoked Dark" Tag="Dark" Click="OnTintSwatchClick" />
-                                <Button Classes="swatch" Background="#FF3898FF" ToolTip.Tip="Ocean Blue" Tag="Blue" Click="OnTintSwatchClick" />
-                                <Button Classes="swatch" Background="#FFFF5E8A" ToolTip.Tip="Rose Quartz" Tag="Rose" Click="OnTintSwatchClick" />
+                                <StackPanel Orientation="Horizontal" Spacing="9" Margin="0,2,0,4">
+                                    <glass:GlassIconButton Size="28" IconShape="Circle" ButtonStyle="Regular" SurfaceStyle="Glass" ToolTip.Tip="Clear" Tag="Clear" Click="OnTintSwatchClick">
+                                        <glass:GlassSymbol Kind="Sparkles" IconSize="13" />
+                                    </glass:GlassIconButton>
+                                    <glass:GlassIconButton Size="28" IconShape="Circle" ButtonStyle="Prominent" SurfaceStyle="Glass" TintColor="#FFEAF0FA" ToolTip.Tip="Frost White" Tag="White" Click="OnTintSwatchClick" />
+                                    <glass:GlassIconButton Size="28" IconShape="Circle" ButtonStyle="Prominent" SurfaceStyle="Glass" TintColor="#FF1B2232" ToolTip.Tip="Smoked Dark" Tag="Dark" Click="OnTintSwatchClick" />
+                                    <glass:GlassIconButton Size="28" IconShape="Circle" ButtonStyle="Prominent" SurfaceStyle="Glass" TintColor="#FF3898FF" ToolTip.Tip="Ocean Blue" Tag="Blue" Click="OnTintSwatchClick" />
+                                    <glass:GlassIconButton Size="28" IconShape="Circle" ButtonStyle="Prominent" SurfaceStyle="Glass" TintColor="#FFFF5E8A" ToolTip.Tip="Rose Quartz" Tag="Rose" Click="OnTintSwatchClick" />
+                                </StackPanel>
+
+                                <!-- Specular Glare & Fresnel -->
+                                <TextBlock Classes="sec" Text="FRESNEL &amp; CIE LCH GLARE" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Glare Angle" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareAngle, StringFormat='{}{0:0}°'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="-180" Maximum="180" Value="{Binding GlareAngle}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Glare Intensity" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareIntensity, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="1.6" Value="{Binding GlareIntensity}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Glare Range" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareRange, StringFormat='{}{0:0}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="5" Maximum="80" Value="{Binding GlareRange}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Glare Convergence" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareConvergence, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="1" Value="{Binding GlareConvergence}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Fresnel Intensity" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding FresnelIntensity, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="1.0" Value="{Binding FresnelIntensity}" />
+
+                                <!-- Dark Edge & Shadow -->
+                                <TextBlock Classes="sec" Text="DARK EDGE &amp; CAST SHADOW" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Dark Edge Intensity" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding DarkEdgeIntensity, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="1.0" Value="{Binding DarkEdgeIntensity}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Shadow Intensity" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowIntensity, StringFormat='{}{0:0.00}'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="0.6" Value="{Binding ShadowIntensity}" />
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="lbl" Text="Shadow Expand" />
+                                    <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowExpand, StringFormat='{}{0:0} px'}" />
+                                </Grid>
+                                <glass:GlassSlider Height="30" Minimum="0" Maximum="60" Value="{Binding ShadowExpand}" />
                             </StackPanel>
+                        </ScrollViewer>
 
-                            <!-- Specular Glare & Fresnel -->
-                            <TextBlock Classes="sec" Text="FRESNEL &amp; CIE LCH GLARE" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Glare Angle" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareAngle, StringFormat='{}{0:0}°'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="-180" Maximum="180" Value="{Binding GlareAngle}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Glare Intensity" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareIntensity, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="1.6" Value="{Binding GlareIntensity}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Glare Range" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareRange, StringFormat='{}{0:0}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="5" Maximum="80" Value="{Binding GlareRange}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Glare Convergence" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding GlareConvergence, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="1" Value="{Binding GlareConvergence}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Fresnel Intensity" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding FresnelIntensity, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="1.0" Value="{Binding FresnelIntensity}" />
-
-                            <!-- Dark Edge & Shadow -->
-                            <TextBlock Classes="sec" Text="DARK EDGE &amp; CAST SHADOW" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Dark Edge Intensity" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding DarkEdgeIntensity, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="1.0" Value="{Binding DarkEdgeIntensity}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Shadow Intensity" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowIntensity, StringFormat='{}{0:0.00}'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="0.6" Value="{Binding ShadowIntensity}" />
-
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="lbl" Text="Shadow Expand" />
-                                <TextBlock Grid.Column="1" Classes="val" Text="{Binding ShadowExpand, StringFormat='{}{0:0} px'}" />
-                            </Grid>
-                            <Slider Classes="studio" Minimum="0" Maximum="60" Value="{Binding ShadowExpand}" />
+                        <!-- Telemetry Footer -->
+                        <StackPanel Grid.Row="1">
+                            <glass:GlassDivider />
+                            <StackPanel Spacing="2" Margin="18,10,18,12">
+                                <TextBlock Text="{Binding TelemetryHeadline}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F0F5FF" />
+                                <TextBlock Text="{Binding TelemetryDetail}"
+                                           FontSize="10.5"
+                                           Foreground="#9DB0CA" />
+                            </StackPanel>
                         </StackPanel>
-                    </ScrollViewer>
-
-                    <!-- Telemetry Footer -->
-                    <Border Grid.Row="1"
-                            BorderBrush="#22FFFFFF"
-                            BorderThickness="0,1,0,0"
-                            Padding="18,10,18,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{Binding TelemetryHeadline}"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="#F0F5FF" />
-                            <TextBlock Text="{Binding TelemetryDetail}"
-                                       FontSize="10.5"
-                                       Foreground="#9DB0CA" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </glass:LiquidGlassSurface>
+                    </Grid>
+                </glass:GlassChromeSurface>
+            </ThemeVariantScope>
         </Grid>
 
-        <!-- ==================== TAB 2: APPLE LIQUID GLASS UI SHOWCASE ==================== -->
+        <!-- ==================== TAB 2: INTERACTIVE iOS 26/27 COMPONENTS GALLERY ==================== -->
+        <Grid IsVisible="{Binding IsComponentsTab}">
+            <!-- Soft frosted tint veil in Light Mode so iOS light headers stay crisp over rich wallpapers -->
+            <Border Background="#C8F2F2F7"
+                    IsVisible="{Binding ComponentsLightMode}"
+                    IsHitTestVisible="False" />
+            <ThemeVariantScope RequestedThemeVariant="{Binding ComponentsThemeVariant}">
+                <glass:GlassScaffold ExtendBodyBehindBars="True"
+                                     BottomBarMargin="18,0,22,16">
+                    <!-- Main scrollable 2-column gallery of all 29 Liquid Glass components -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="24,78,24,104">
+                        <Grid MaxWidth="1120"
+                              ColumnDefinitions="*,22,*"
+                              HorizontalAlignment="Center">
+
+                            <!-- Left column: Lifted-Lens Interactive Controls -->
+                            <StackPanel Grid.Column="0" Spacing="16">
+                                <!-- Controls Card (Switches, Sliders, Segmented) -->
+                                <glass:GlassGroupedSection Header="LIFTED-LENS CONTROLS (HOLD OR DRAG TO LIFT CRYSTAL LENS)"
+                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                    <Border Padding="14,12">
+                                        <glass:GlassSegmentedControl SelectedIndex="{Binding SelectedSegment}">
+                                            <glass:GlassSegmentItem Label="Day" />
+                                            <glass:GlassSegmentItem Label="Week" />
+                                            <glass:GlassSegmentItem Label="Month" />
+                                        </glass:GlassSegmentedControl>
+                                    </Border>
+
+                                    <glass:GlassListTile Title="Notifications"
+                                                         Subtitle="Hold or drag switch to refract track">
+                                        <glass:GlassListTile.Trailing>
+                                            <glass:GlassSwitch IsChecked="{Binding NotificationsEnabled}" />
+                                        </glass:GlassListTile.Trailing>
+                                    </glass:GlassListTile>
+
+                                    <glass:GlassListTile Title="Low Power Mode"
+                                                         Subtitle="0 active shaders while resting">
+                                        <glass:GlassListTile.Trailing>
+                                            <glass:GlassSwitch IsChecked="{Binding LowPowerEnabled}" />
+                                        </glass:GlassListTile.Trailing>
+                                    </glass:GlassListTile>
+
+                                    <StackPanel Margin="16,10,16,4" Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Continuous Slider" FontSize="14" FontWeight="Medium" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ContinuousSliderLabel}" FontSize="13" Opacity="0.7" />
+                                        </Grid>
+                                        <glass:GlassSlider Value="{Binding ContinuousSlider}" />
+                                    </StackPanel>
+
+                                    <StackPanel Margin="16,6,16,10" Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Stepped Slider (25%)" FontSize="14" FontWeight="Medium" />
+                                            <TextBlock Grid.Column="1" Text="{Binding SteppedSliderLabel}" FontSize="13" Opacity="0.7" />
+                                        </Grid>
+                                        <glass:GlassSlider Value="{Binding SteppedSlider}" Divisions="4" />
+                                    </StackPanel>
+                                </glass:GlassGroupedSection>
+
+                                <!-- Buttons, Toggles, Stepper, Chips, Badges, PageControl -->
+                                <glass:GlassGroupedSection Header="BUTTONS, CHIPS, BADGES &amp; STEPPER"
+                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                    <WrapPanel Margin="14,12" ItemSpacing="10" LineSpacing="10">
+                                        <glass:GlassButton Content="Regular" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" />
+                                        <glass:GlassButton Content="Prominent" SurfaceStyle="Glass" ButtonStyle="Prominent" MinHeight="40" />
+                                        <glass:GlassButton Content="Tinted" SurfaceStyle="Glass" ButtonStyle="Tinted" MinHeight="40" />
+                                        <glass:GlassButton Content="Clear" SurfaceStyle="Glass" ButtonStyle="Clear" MinHeight="40" />
+                                        <glass:GlassToggleButton Content="Toggle" SurfaceStyle="Glass" IsChecked="True" MinHeight="40" />
+                                        <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
+                                            <glass:GlassSymbol Kind="Heart" IconSize="17" />
+                                        </glass:GlassIconButton>
+                                    </WrapPanel>
+
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="14,10"
+                                                Spacing="10"
+                                                VerticalAlignment="Center">
+                                        <glass:GlassStepper Value="{Binding StepperValue}" Minimum="0" Maximum="20" />
+                                        <TextBlock Text="{Binding StepperValue, StringFormat='Value: {0:0}'}"
+                                                   FontSize="13"
+                                                   VerticalAlignment="Center"
+                                                   Opacity="0.8" />
+                                        <glass:GlassPageControl PageCount="5" CurrentPage="{Binding CurrentPage}" />
+                                    </StackPanel>
+
+                                    <WrapPanel Margin="14,10" ItemSpacing="8" LineSpacing="8">
+                                        <glass:GlassChip Label="G² Optics" SurfaceStyle="Glass" IsSelected="True" />
+                                        <glass:GlassChip Label="Metal GPU" SurfaceStyle="Glass" IsDeletable="True" />
+                                        <glass:GlassChip Label="Zero-Copy" SurfaceStyle="Glass" />
+                                        <glass:GlassBadge Count="9">
+                                            <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
+                                                <glass:GlassSymbol Kind="Mail" IconSize="18" />
+                                            </glass:GlassIconButton>
+                                        </glass:GlassBadge>
+                                        <glass:GlassBadge IsDot="True">
+                                            <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
+                                                <glass:GlassSymbol Kind="Bell" IconSize="18" />
+                                            </glass:GlassIconButton>
+                                        </glass:GlassBadge>
+                                    </WrapPanel>
+                                </glass:GlassGroupedSection>
+                            </StackPanel>
+
+                            <!-- Right column: Inputs, Containers, Progress & Live Overlay Triggers -->
+                            <StackPanel Grid.Column="2" Spacing="16">
+                                <!-- Inputs -->
+                                <glass:GlassGroupedSection Header="INPUTS &amp; SEARCH"
+                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                    <StackPanel Margin="14,12" Spacing="10">
+                                        <glass:GlassSearchBar Watermark="Search Liquid Glass components..." />
+                                        <glass:GlassTextField Watermark="Display Name" Text="Avalonia Liquid Glass" ShowClearButton="True" />
+                                        <glass:GlassPasswordField Watermark="API Secret" Text="ios26-optics" />
+                                    </StackPanel>
+                                </glass:GlassGroupedSection>
+
+                                <!-- Disclosure & Progress -->
+                                <glass:GlassGroupedSection Header="DISCLOSURE &amp; FEEDBACK"
+                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                    <glass:GlassDisclosureGroup Header="Optical Engine Details"
+                                                                Subtitle="Tap to expand / collapse"
+                                                                IsExpanded="True">
+                                        <StackPanel Margin="16,6,16,14" Spacing="10">
+                                            <TextBlock Text="All 29 components inherit Light/Dark and Glass/Solid styles automatically while lifted touch lenses keep full Snell refraction."
+                                                       FontSize="13"
+                                                       Opacity="0.8"
+                                                       TextWrapping="Wrap" />
+                                            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                                <glass:GlassProgressIndicator Variant="Circular" Value="{Binding ContinuousSlider}" Width="24" Height="24" />
+                                                <glass:GlassProgressIndicator Variant="Linear" Value="{Binding ContinuousSlider}" Width="220" />
+                                                <glass:GlassProgressIndicator Variant="Circular" Value="{Binding SteppedSlider}" Width="22" Height="22" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </glass:GlassDisclosureGroup>
+                                </glass:GlassGroupedSection>
+
+                                <!-- Overlays Launcher (Dialog, Sheet, PullDown Menu, Popover, Toast) -->
+                                <glass:GlassGroupedSection Header="LIVE OVERLAYS (DIALOG, SHEET, MENU, POPOVER, TOAST)"
+                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                    <WrapPanel Margin="14,12" ItemSpacing="8" LineSpacing="10">
+                                        <glass:GlassButton Content="Open Dialog" SurfaceStyle="Glass" ButtonStyle="Prominent" MinHeight="40" Click="OnOpenDialogClick" />
+                                        <glass:GlassButton Content="Open Sheet" SurfaceStyle="Glass" ButtonStyle="Tinted" MinHeight="40" Click="OnOpenSheetClick" />
+                                        <glass:GlassButton Content="Show Toast" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" Click="OnShowToastClick" />
+
+                                        <glass:GlassPullDownButton Label="Menu ▾" glass:GlassTheme.SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40">
+                                            <glass:GlassMenuLabel Header="QUICK ACTIONS" />
+                                            <glass:GlassMenuItem Header="Show Success Toast" InputGesture="⌘1" IsChecked="True" Click="OnMenuToastClick" />
+                                            <glass:GlassMenuItem Header="Toggle Minimize Dock" InputGesture="⌘M" Click="OnToggleTabMinimizeClick" />
+                                            <glass:GlassMenuDivider />
+                                            <glass:GlassMenuItem Header="Open Alert Dialog" IsDestructive="True" Click="OnMenuOpenDialogClick" />
+                                        </glass:GlassPullDownButton>
+
+                                        <glass:GlassPopover PopoverWidth="260">
+                                            <glass:GlassPopover.TriggerContent>
+                                                <glass:GlassButton Content="Popover" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" />
+                                            </glass:GlassPopover.TriggerContent>
+                                            <StackPanel Spacing="8" Margin="4">
+                                                <TextBlock Text="Anchored Glass Popover" FontSize="15" FontWeight="SemiBold" />
+                                                <TextBlock Text="Renders on Avalonia's OverlayLayer so it refracts the live scene right behind it."
+                                                           FontSize="12.5"
+                                                           Opacity="0.82"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </glass:GlassPopover>
+                                    </WrapPanel>
+                                </glass:GlassGroupedSection>
+
+                                <!-- Mode switches for Components Gallery -->
+                                <glass:GlassButtonGroup HorizontalAlignment="Left">
+                                    <glass:GlassToggleButton Content="Light Mode" IsChecked="{Binding ComponentsLightMode}" />
+                                    <glass:GlassToggleButton Content="Solid Cards" IsChecked="{Binding ComponentsSolidCards}" />
+                                    <glass:GlassToggleButton Content="Minimize Tab Bar" IsChecked="{Binding TabBarMinimized}" />
+                                </glass:GlassButtonGroup>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Floating Bottom GlassTabBar with detached (+) orb & draggable lifted lens -->
+                    <glass:GlassScaffold.BottomBar>
+                        <glass:GlassTabBar HorizontalAlignment="Right"
+                                           SelectedIndex="{Binding SelectedNavTab}"
+                                           IsMinimized="{Binding TabBarMinimized}"
+                                           ExtraButtonClick="OnMenuToastClick">
+                            <glass:GlassTabBar.ExtraButtonContent>
+                                <glass:GlassSymbol Kind="Plus" IconSize="20" />
+                            </glass:GlassTabBar.ExtraButtonContent>
+                            <glass:GlassTabItem Label="Controls">
+                                <glass:GlassTabItem.Icon>
+                                    <glass:GlassSymbol Kind="SlidersHorizontal" IconSize="20" />
+                                </glass:GlassTabItem.Icon>
+                            </glass:GlassTabItem>
+                            <glass:GlassTabItem Label="Inputs">
+                                <glass:GlassTabItem.Icon>
+                                    <glass:GlassSymbol Kind="Search" IconSize="20" />
+                                </glass:GlassTabItem.Icon>
+                            </glass:GlassTabItem>
+                            <glass:GlassTabItem Label="Overlays" BadgeCount="3">
+                                <glass:GlassTabItem.Icon>
+                                    <glass:GlassSymbol Kind="Layers" IconSize="20" />
+                                </glass:GlassTabItem.Icon>
+                            </glass:GlassTabItem>
+                            <glass:GlassTabItem Label="Settings">
+                                <glass:GlassTabItem.Icon>
+                                    <glass:GlassSymbol Kind="Gear" IconSize="20" />
+                                </glass:GlassTabItem.Icon>
+                            </glass:GlassTabItem>
+                        </glass:GlassTabBar>
+                    </glass:GlassScaffold.BottomBar>
+
+                    <!-- Live Overlay Layer hosting GlassDialog, GlassSheet & GlassToast -->
+                    <glass:GlassScaffold.OverlayContent>
+                        <Grid>
+                            <glass:GlassToast IsOpen="{Binding IsToastOpen}"
+                                              Title="Liquid Glass"
+                                              Message="{Binding ToastMessage}"
+                                              ToastType="{Binding ToastType}"
+                                              ActionText="Dismiss"
+                                              ActionClicked="OnToastDismissClick"
+                                              AutoDismissDuration="0:0:3.5"
+                                              Placement="Top"
+                                              Margin="0,72,0,0" />
+
+                            <glass:GlassDialog IsOpen="{Binding IsDialogOpen}"
+                                               Title="Reset Component States?"
+                                               Message="You can dismiss this floating Liquid Glass alert via Escape, backdrop click, or either pill button."
+                                               DialogWidth="340">
+                                <glass:GlassDialogAction Label="Cancel" />
+                                <glass:GlassDialogAction Label="Reset" IsDestructive="True" Clicked="OnDialogResetClicked" />
+                            </glass:GlassDialog>
+
+                            <glass:GlassSheet IsOpen="{Binding IsSheetOpen}"
+                                              Header="Liquid Glass Sheet"
+                                              Detent="Medium"
+                                              SurfaceStyle="Glass">
+                                <StackPanel Spacing="12" Margin="6,4,6,12">
+                                    <TextBlock Text="Drag the grab handle downward to dismiss with spring physics, or tap outside the sheet."
+                                               FontSize="13.5"
+                                               Opacity="0.82"
+                                               TextWrapping="Wrap" />
+                                    <glass:GlassGroupedSection SurfaceStyle="Solid">
+                                        <glass:GlassListTile Title="Notifications">
+                                            <glass:GlassListTile.Trailing>
+                                                <glass:GlassSwitch IsChecked="{Binding NotificationsEnabled}" />
+                                            </glass:GlassListTile.Trailing>
+                                        </glass:GlassListTile>
+                                        <glass:GlassListTile Title="Low Power Mode">
+                                            <glass:GlassListTile.Trailing>
+                                                <glass:GlassSwitch IsChecked="{Binding LowPowerEnabled}" />
+                                            </glass:GlassListTile.Trailing>
+                                        </glass:GlassListTile>
+                                    </glass:GlassGroupedSection>
+                                </StackPanel>
+                            </glass:GlassSheet>
+                        </Grid>
+                    </glass:GlassScaffold.OverlayContent>
+                </glass:GlassScaffold>
+            </ThemeVariantScope>
+        </Grid>
+
+        <!-- ==================== TAB 3: APPLE LIQUID GLASS UI SHOWCASE ==================== -->
         <Grid IsVisible="{Binding IsShowcaseTab}">
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -577,154 +772,181 @@
             </StackPanel>
         </Grid>
 
-        <!-- ==================== TAB 3: ALL 6 PRESETS GALLERY ==================== -->
+        <!-- ==================== TAB 4: ALL 6 PRESETS GALLERY ==================== -->
         <Grid IsVisible="{Binding IsPresetsTab}">
-            <UniformGrid Columns="3"
-                         Rows="2"
-                         HorizontalAlignment="Center"
-                         VerticalAlignment="Center"
-                         ColumnSpacing="28"
-                         RowSpacing="28"
-                         Width="920"
-                         Height="450">
+            <ThemeVariantScope RequestedThemeVariant="Dark">
+                <UniformGrid Columns="3"
+                             Rows="2"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             ColumnSpacing="28"
+                             RowSpacing="28"
+                             Width="920"
+                             Height="450">
 
-                <glass:LiquidGlassSurface Preset="Clear" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Clear" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <TextBlock Grid.Row="1" Text="1:1 liquid-glass-studio default. Crisp optical refraction, Blur = 1, IOR = 1.40, Dispersion = 7." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Clear" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
+                    <glass:LiquidGlassSurface Preset="Clear" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Clear" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="1:1 liquid-glass-studio default. Crisp optical refraction, Blur = 1, IOR = 1.40, Dispersion = 7." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Clear" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
 
-                <glass:LiquidGlassSurface Preset="Regular" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Regular" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <TextBlock Grid.Row="1" Text="Balanced translucent glass for cards, bars, and controls. Blur = 10, gentle white tint." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Regular" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
+                    <glass:LiquidGlassSurface Preset="Regular" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Regular" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="Balanced translucent glass for cards, bars, and controls. Blur = 10, gentle white tint." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Regular" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
 
-                <glass:LiquidGlassSurface Preset="Frosted" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Frosted" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <TextBlock Grid.Row="1" Text="Silky Dual-Kawase frost with razor-sharp specular bevel and dark-edge rim. Blur = 24." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Frosted" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
+                    <glass:LiquidGlassSurface Preset="Frosted" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Frosted" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="Silky Dual-Kawase frost with razor-sharp specular bevel and dark-edge rim. Blur = 24." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Frosted" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
 
-                <glass:LiquidGlassSurface Preset="Dark" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Dark" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF" />
-                        <TextBlock Grid.Row="1" Text="Smoked dark-mode glass with deep charcoal tint and crisp specular edge. Blur = 18." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#DDE6F4" />
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Dark" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
+                    <glass:LiquidGlassSurface Preset="Dark" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Dark" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF" />
+                            <TextBlock Grid.Row="1" Text="Smoked dark-mode glass with deep charcoal tint and crisp specular edge. Blur = 18." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#DDE6F4" />
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Dark" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
 
-                <glass:LiquidGlassSurface Preset="Lens" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Lens" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <TextBlock Grid.Row="1" Text="High-refraction optical magnifier with BlurEdge = false, IOR = 1.50, Dispersion = 11." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Lens" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
+                    <glass:LiquidGlassSurface Preset="Lens" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Lens" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="High-refraction optical magnifier with BlurEdge = false, IOR = 1.50, Dispersion = 11." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Lens" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
 
-                <glass:LiquidGlassSurface Preset="Subtle" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Subtle" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <TextBlock Grid.Row="1" Text="Low-distortion glass tuned for dense toolbars, inspectors, and sidebars. IOR = 1.28." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
-                            <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
-                        </TextBlock>
-                        <Button Grid.Row="2" Classes="cardAction" Content="Open in Studio" Tag="Subtle" Click="OnOpenPresetInStudioClick" />
-                    </Grid>
-                </glass:LiquidGlassSurface>
-            </UniformGrid>
+                    <glass:LiquidGlassSurface Preset="Subtle" CornerRadius="36" IsInteractive="True" Cursor="Hand" Padding="24">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <TextBlock Text="Subtle" FontSize="22" FontWeight="Bold" Foreground="#FFFFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="8" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="Low-distortion glass tuned for dense toolbars, inspectors, and sidebars. IOR = 1.28." FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F0FFFFFF">
+                                <TextBlock.Effect><DropShadowEffect BlurRadius="6" Color="#77000000" OffsetY="1" /></TextBlock.Effect>
+                            </TextBlock>
+                            <glass:GlassButton Grid.Row="2" HorizontalAlignment="Stretch" ButtonSize="Medium" ButtonStyle="Regular" SurfaceStyle="Glass" Content="Open in Studio" Tag="Subtle" Click="OnOpenPresetInStudioClick" />
+                        </Grid>
+                    </glass:LiquidGlassSurface>
+                </UniformGrid>
+            </ThemeVariantScope>
         </Grid>
 
-        <!-- ==================== FLOATING TOP NAVIGATION CHROME ==================== -->
-        <Grid VerticalAlignment="Top" Margin="18,16,18,0">
-            <!-- Brand pill (top-left) -->
-            <glass:LiquidGlassSurface HorizontalAlignment="Left"
-                                      CornerRadius="22"
-                                      Preset="Dark"
-                                      BlurRadius="18"
-                                      Tint="#8210141D"
-                                      Padding="16,9">
-                <StackPanel Orientation="Horizontal" Spacing="9">
-                    <Ellipse Width="9" Height="9" Fill="#38BDF8" VerticalAlignment="Center" />
-                    <TextBlock Text="LiquidGlass v2"
-                               FontSize="13.5"
-                               FontWeight="SemiBold"
-                               Foreground="#FFFFFFFF"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-            </glass:LiquidGlassSurface>
+        <!-- ==================== FLOATING TOP NAVIGATION CHROME (100% LIQUID GLASS) ==================== -->
+        <ThemeVariantScope RequestedThemeVariant="{Binding ChromeThemeVariant}"
+                           VerticalAlignment="Top"
+                           Margin="18,14,18,0">
+            <Grid>
+                <!-- Brand pill (top-left) -->
+                <glass:GlassChromeSurface HorizontalAlignment="Left"
+                                          VerticalAlignment="Center"
+                                          CornerRadius="23"
+                                          Padding="15,10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <glass:GlassSymbol Kind="Sparkles" IconSize="15" Foreground="#0088FF" VerticalAlignment="Center" />
+                        <TextBlock Text="LiquidGlass v2"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </glass:GlassChromeSurface>
 
-            <!-- Mode switcher pill (top-center) -->
-            <glass:LiquidGlassSurface HorizontalAlignment="Center"
-                                      CornerRadius="22"
-                                      Preset="Dark"
-                                      BlurRadius="18"
-                                      Tint="#8210141D"
-                                      Padding="5">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Button Classes="pill" Classes.active="{Binding IsStudioTab}" Content="Studio" Tag="Studio" Click="OnTabClick" />
-                    <Button Classes="pill" Classes.active="{Binding IsShowcaseTab}" Content="UI Showcase" Tag="Showcase" Click="OnTabClick" />
-                    <Button Classes="pill" Classes.active="{Binding IsPresetsTab}" Content="Presets" Tag="Presets" Click="OnTabClick" />
-                </StackPanel>
-            </glass:LiquidGlassSurface>
+                <!-- Mode switcher pill (top-center): compact GlassTabBar with live lifted lens -->
+                <glass:GlassTabBar HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsCompact="True"
+                                   BarHeight="46"
+                                   SelectedIndex="{Binding ActiveTabIndex}">
+                    <glass:GlassTabItem Label="Studio">
+                        <glass:GlassTabItem.Icon>
+                            <glass:GlassSymbol Kind="SlidersHorizontal" IconSize="15" />
+                        </glass:GlassTabItem.Icon>
+                    </glass:GlassTabItem>
+                    <glass:GlassTabItem Label="Components">
+                        <glass:GlassTabItem.Icon>
+                            <glass:GlassSymbol Kind="Layers" IconSize="15" />
+                        </glass:GlassTabItem.Icon>
+                    </glass:GlassTabItem>
+                    <glass:GlassTabItem Label="Showcase">
+                        <glass:GlassTabItem.Icon>
+                            <glass:GlassSymbol Kind="Sparkles" IconSize="15" />
+                        </glass:GlassTabItem.Icon>
+                    </glass:GlassTabItem>
+                    <glass:GlassTabItem Label="Presets">
+                        <glass:GlassTabItem.Icon>
+                            <glass:GlassSymbol Kind="Sun" IconSize="15" />
+                        </glass:GlassTabItem.Icon>
+                    </glass:GlassTabItem>
+                </glass:GlassTabBar>
 
-            <!-- Inspector toggle pill (top-right, visible on Studio tab) -->
-            <glass:LiquidGlassSurface HorizontalAlignment="Right"
-                                      CornerRadius="22"
-                                      Preset="Dark"
-                                      BlurRadius="18"
-                                      Tint="#8210141D"
-                                      Padding="5"
-                                      IsVisible="{Binding IsStudioTab}">
-                <Button Classes="pill"
-                        Classes.active="{Binding IsInspectorOpen}"
-                        Content="Inspector"
-                        Click="OnToggleInspectorClick" />
-            </glass:LiquidGlassSurface>
-        </Grid>
+                <!-- Inspector toggle pill (top-right, visible on Studio tab) -->
+                <glass:GlassToggleButton HorizontalAlignment="Right"
+                                         VerticalAlignment="Center"
+                                         ButtonSize="Medium"
+                                         SurfaceStyle="Glass"
+                                         IsChecked="{Binding IsInspectorOpen}"
+                                         IsVisible="{Binding IsStudioTab}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <glass:GlassSymbol Kind="SlidersHorizontal" IconSize="14" VerticalAlignment="Center" />
+                        <TextBlock Text="Inspector" VerticalAlignment="Center" />
+                    </StackPanel>
+                </glass:GlassToggleButton>
+            </Grid>
+        </ThemeVariantScope>
 
-        <!-- ==================== FLOATING BOTTOM-LEFT BACKDROP BAR ==================== -->
-        <glass:LiquidGlassSurface HorizontalAlignment="Left"
-                                  VerticalAlignment="Bottom"
-                                  Margin="18,0,0,18"
-                                  CornerRadius="22"
-                                  Preset="Dark"
-                                  BlurRadius="18"
-                                  Tint="#8210141D"
-                                  Padding="6">
-            <StackPanel Orientation="Horizontal" Spacing="3">
-                <Button Classes="pill" Classes.active="{Binding IsBackdropTahoe}" Content="Tahoe" Tag="Tahoe" Click="OnBackdropClick" />
-                <Button Classes="pill" Classes.active="{Binding IsBackdropSunburst}" Content="Sunburst" Tag="Sunburst" Click="OnBackdropClick" />
-                <Button Classes="pill" Classes.active="{Binding IsBackdropCloudLily}" Content="Lily" Tag="CloudLily" Click="OnBackdropClick" />
-                <Button Classes="pill" Classes.active="{Binding IsBackdropHalfSplit}" Content="Split" Tag="HalfSplit" Click="OnBackdropClick" />
-                <Button Classes="pill" Classes.active="{Binding IsBackdropOpticalStripes}" Content="Stripes" Tag="OpticalStripes" Click="OnBackdropClick" />
-                <Border Width="1" Background="#28FFFFFF" Margin="4,6" />
-                <Button Classes="pill" Classes.active="{Binding ShowTypography}" Content="Text" Click="OnToggleTypographyClick" />
-                <Button Classes="pill" Content="Reset" Click="OnResetPositionsClick" />
-            </StackPanel>
-        </glass:LiquidGlassSurface>
+        <!-- ==================== FLOATING BOTTOM-LEFT BACKDROP BAR (100% LIQUID GLASS) ==================== -->
+        <ThemeVariantScope RequestedThemeVariant="{Binding ChromeThemeVariant}"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Bottom"
+                           Margin="18,0,0,18">
+            <glass:GlassToolbar MinHeight="46"
+                                Padding="8,5"
+                                Spacing="7"
+                                ShowTopDivider="False"
+                                SurfaceStyle="Glass">
+                <glass:GlassSegmentedControl Width="352"
+                                             Height="34"
+                                             SelectedIndex="{Binding ActiveBackdropIndex}">
+                    <glass:GlassSegmentItem Label="Tahoe" />
+                    <glass:GlassSegmentItem Label="Sunburst" />
+                    <glass:GlassSegmentItem Label="Lily" />
+                    <glass:GlassSegmentItem Label="Split" />
+                    <glass:GlassSegmentItem Label="Stripes" />
+                </glass:GlassSegmentedControl>
+                <glass:GlassDivider Orientation="Vertical" Height="20" />
+                <glass:GlassToggleButton ButtonSize="Small"
+                                         SurfaceStyle="Glass"
+                                         IsChecked="{Binding ShowTypography}"
+                                         Content="Text" />
+                <glass:GlassButton ButtonSize="Small"
+                                   ButtonStyle="Regular"
+                                   SurfaceStyle="Glass"
+                                   Content="Reset"
+                                   Click="OnResetPositionsClick" />
+            </glass:GlassToolbar>
+        </ThemeVariantScope>
     </Grid>
 </UserControl>

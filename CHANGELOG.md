@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v0.2.0...v1.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* Replaces the v0.2 manual backdrop-cloning pipeline and LiquidGlassInteractiveSurface with a clean-slate Avalonia 12.2.1 + SkiaSharp 3.119.4 architecture:
+    - Exact Apple G2 continuous corner SDF and content clipping (CornerSmoothing)
+    - Physical Snell refraction, 3-tap RGB dispersion, CIE D65 LCH Fresnel/glare,
+      arc-length DarkEdge rim, and pre-backdrop refracted cast shadows
+    - Zero-copy GPU SKSurface.Snapshot via Avalonia 12.2 BackdropEffect dirty-rect
+      tracking (decoupled shadow/optical hosts) and pooled hybrid Gaussian/Dual-Kawase blur
+    - LiquidGlassSurface (with built-in IsInteractive VSync spring physics) and
+      LiquidGlassContainer/LiquidGlassItem (up to 8-shape smin liquid fusion)
+    - Curated presets (Clear, Regular, Frosted, Dark, Lens, Subtle) with explicit
+      property override semantics, zero reflection (IsTrimmable=true)
+
+### Features
+
+* **demo:** rebuild interactive Liquid Glass Studio v2 demo ([b49b1aa](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/b49b1aac3518180e6fe0f2c74b8345fcc6041115))
+* redesign LiquidGlassAvaloniaUI on Avalonia 12.2 with physical optics and SDF liquid fusion ([25ae43b](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/25ae43b2dff2c3de7e223d0ad6b8312e77e735ad))
+
 ## [0.2.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v0.1.0...v0.2.0) (2026-08-29)
 
 

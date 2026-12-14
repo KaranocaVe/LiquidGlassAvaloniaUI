@@ -36,6 +36,9 @@ jobs:
     if: needs.release.outputs.release_created == 'true'
     needs: release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -52,6 +55,17 @@ jobs:
           -p:PackageVersion=${{ needs.release.outputs.version }}
           -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
           -o "$RUNNER_TEMP/nuget"
+      - name: NuGet Login (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: KaranocaVe
+      - name: Push to NuGet.org
+        run: >-
+          dotnet nuget push "$RUNNER_TEMP/nuget/*.nupkg"
+          --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
       - uses: actions/upload-artifact@v4
         with:
           name: nuget
@@ -97,7 +111,7 @@ jobs:
             os: ubuntu-latest
             extension: tar.gz
           - rid: osx-arm64
-            os: macos-14
+            os: macos-15
             extension: tar.gz
     runs-on: ${{ matrix.os }}
     steps:

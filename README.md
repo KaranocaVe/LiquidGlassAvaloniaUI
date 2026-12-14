@@ -28,6 +28,27 @@ v2 is a ground-up redesign implementing [iyinchao/liquid-glass-studio](https://g
 
 ![Blur Continuity](docs/screenshots/blur-continuity.png)
 
+## Component Library (iOS 27 Liquid Glass Controls)
+
+Built on dedicated Apple iOS 27 CoreAnimation `UIGlassEffect` (`LiquidGlassChrome.sksl`) and `_UILiquidLensView` (`LiquidGlassLens.sksl` + `LiquidGlassContentWarp.sksl`) shaders — zero external styles or `ResourceDictionary` imports required. Controls automatically adapt to Avalonia's Light and Dark `ThemeVariant`, support `GlassTheme.SurfaceStyle` (`Glass` vs zero-shader `Solid` card inheritance), include crisp built-in SF-style vector icons (`GlassSymbol` / `GlassIcons`), and use **0 active shaders at rest** on `GlassSwitch`, `GlassSlider`, `GlassSegmentedControl`, and `GlassTabBar`, lifting into live refractive crystal lenses with concave track pinching, meniscus catch, and 5-tap spectral chromatic aberration on touch and drag.
+
+![iOS 27 Components Parity — Light & Dark Lifted Lenses](docs/screenshots/components-parity.png)
+
+![iOS 27 Apple Apps Showcase — Controls, Mail Chrome & Music Stained-Glass Refraction](docs/screenshots/components-apps.png)
+
+![Overlays — Light & Dark GlassDialog Alert Platter, GlassMenu, GlassSheet & GlassToast](docs/screenshots/components-overlays.png)
+
+| Category | Controls |
+| --- | --- |
+| **Core Primitives** | `LiquidGlassSurface` · `LiquidGlassContainer` · `LiquidGlassItem` · `LiquidGlassPreset` · `GlassChromeSurface` |
+| **Interactive** | `GlassButton` · `GlassIconButton` · `GlassButtonGroup` · `GlassToggleButton` · `GlassSwitch` · `GlassSlider` · `GlassSegmentedControl` · `GlassChip` · `GlassBadge` · `GlassPageControl` · `GlassStepper` |
+| **Inputs** | `GlassTextField` · `GlassPasswordField` · `GlassSearchBar` |
+| **Containers** | `GlassCard` · `GlassGroupedSection` · `GlassListTile` · `GlassDivider` · `GlassDisclosureGroup` |
+| **Feedback** | `GlassProgressIndicator` · `GlassToast` |
+| **Navigation** | `GlassAppBar` · `GlassTabBar` (lifted lens + content warp + minimize + detached orb) · `GlassToolbar` · `GlassScaffold` |
+| **Overlays** | `GlassDialog` · `GlassSheet` · `GlassMenu` (`GlassMenuItem` / `GlassMenuDivider` / `GlassMenuLabel`) · `GlassPullDownButton` · `GlassPopover` |
+| **Icons & Theming** | `GlassSymbol` · `GlassIcons` · `GlassIconKind` · `GlassTheme.SurfaceStyle` (`Glass` / `Solid` inherited attached property) |
+
 ## Requirements
 
 - **AvaloniaUI 12.2.1+** with the Skia renderer (`Avalonia.Skia`)
@@ -100,6 +121,42 @@ Place up to 8 `LiquidGlassItem` controls (or programmatic `CustomShapes`) inside
 </glass:LiquidGlassContainer>
 ```
 
+### Using Liquid Glass UI Components (`GlassScaffold`, `GlassGroupedSection`, Lifted Lenses)
+
+```xml
+<glass:GlassScaffold>
+    <ScrollViewer Padding="16,16,16,96">
+        <glass:GlassGroupedSection Header="PREFERENCES" SurfaceStyle="Solid">
+            <Border Padding="12">
+                <glass:GlassSegmentedControl SelectedIndex="0">
+                    <glass:GlassSegmentItem Label="Day" />
+                    <glass:GlassSegmentItem Label="Week" />
+                    <glass:GlassSegmentItem Label="Month" />
+                </glass:GlassSegmentedControl>
+            </Border>
+
+            <glass:GlassListTile Title="Notifications">
+                <glass:GlassListTile.Trailing>
+                    <glass:GlassSwitch IsChecked="True" />
+                </glass:GlassListTile.Trailing>
+            </glass:GlassListTile>
+
+            <Border Padding="16,8">
+                <glass:GlassSlider Value="0.65" />
+            </Border>
+        </glass:GlassGroupedSection>
+    </ScrollViewer>
+
+    <glass:GlassScaffold.BottomBar>
+        <glass:GlassTabBar HorizontalAlignment="Center" ExtraButtonContent="+" MergeRadius="32">
+            <glass:GlassTabItem Label="Controls" Icon="≡" />
+            <glass:GlassTabItem Label="Surfaces" Icon="◫" />
+            <glass:GlassTabItem Label="Settings" Icon="⚙" />
+        </glass:GlassTabBar>
+    </glass:GlassScaffold.BottomBar>
+</glass:GlassScaffold>
+```
+
 ### Optional `AppBuilder` Configuration
 
 Controls work out of the box without any startup setup. For glass-heavy scenes with many surfaces, you can configure a larger Skia GPU resource cache:
@@ -152,6 +209,7 @@ LIQUIDGLASS_README_SCREENSHOTS_DIR=./docs/screenshots \
 ## Credits
 
 - Optical model, G² continuous corner geometry, and shader calibration ported from [iyinchao/liquid-glass-studio](https://github.com/iyinchao/liquid-glass-studio)
+- Component library design language, proportions, and lifted-lens interactions inspired by [sdegenaar/liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets)
 
 ## License
 

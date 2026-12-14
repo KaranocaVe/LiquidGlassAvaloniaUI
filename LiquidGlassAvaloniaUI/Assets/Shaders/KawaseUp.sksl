@@ -1,0 +1,17 @@
+// Dual-Kawase 8-tap Upsample Shader (SkSL)
+uniform shader src;
+uniform float2 halfPixel;
+uniform float offset;
+
+half4 main(float2 coord) {
+    float2 o = halfPixel * offset;
+    half4 sum = src.eval(coord + float2(-o.x * 2.0, 0.0));
+    sum += src.eval(coord + float2(-o.x, o.y)) * 2.0;
+    sum += src.eval(coord + float2(0.0, o.y * 2.0));
+    sum += src.eval(coord + float2(o.x, o.y)) * 2.0;
+    sum += src.eval(coord + float2(o.x * 2.0, 0.0));
+    sum += src.eval(coord + float2(o.x, -o.y)) * 2.0;
+    sum += src.eval(coord + float2(0.0, -o.y * 2.0));
+    sum += src.eval(coord + float2(-o.x, -o.y)) * 2.0;
+    return sum / 12.0;
+}

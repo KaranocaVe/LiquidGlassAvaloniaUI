@@ -1,0 +1,14 @@
+// Dual-Kawase 5-tap Downsample Shader (SkSL)
+uniform shader src;
+uniform float2 halfPixel;
+uniform float offset;
+
+half4 main(float2 coord) {
+    float2 o = halfPixel * offset;
+    half4 sum = src.eval(coord) * 4.0;
+    sum += src.eval(coord - o);
+    sum += src.eval(coord + o);
+    sum += src.eval(coord + float2(o.x, -o.y));
+    sum += src.eval(coord - float2(o.x, -o.y));
+    return sum / 8.0;
+}

@@ -1,0 +1,437 @@
+// Liquid Glass Single-Shape Physical Optics Shader (SkSL)
+// 1:1 faithful port of iyinchao/liquid-glass-studio:
+//   - Apple G2 cubic continuous corner SDF (continuousRoundedRectSDF)
+//   - Snell's law meniscus refraction + 3-tap physical RGB chromatic dispersion
+//   - Dual sharp/blurred backdrop sampling (u_bg + u_blurredBg, u_blurEdge)
+//   - CIE D65 sRGB <-> LCH Fresnel rim & directional glare
+//   - Exact contour-phase + physical-phase dark edge separation
+//   - Subpixel AA silhouette composited cleanly over live canvas
+
+uniform shader u_bg;
+uniform shader u_blurredBg;
+
+uniform float u_dpr;
+uniform float2 u_center;           // shape center in local DIPs
+uniform float2 u_halfSize;         // (width/2, height/2) in DIPs
+uniform float u_radius;            // clamped corner radius in DIPs
+uniform float u_isCircle;          // 1.0 if exact circle, 0.0 if continuous rounded rect
+uniform float4 u_cornerHorizontal; // (b, c, d, extraExtent)
+uniform float4 u_cornerVertical;   // (b, c, d, extraExtent)
+
+uniform float4 u_tint;             // straight sRGB (r, g, b, a) in 0..1
+uniform float u_refThickness;      // DIPs
+uniform float u_refDistance;       // studio scale (default 0.05 -> *1414.213562 DIPs)
+uniform float u_refFactor;         // index of refraction (default 1.40)
+uniform float u_refDispersion;     // chromatic dispersion gain (default 7.0)
+uniform int u_blurEdge;            // 1 = full blur, 0 = edgeH sharp->blur transition
+
+uniform float u_refFresnelRange;
+uniform float u_refFresnelFactor;
+uniform float u_refFresnelHardness;
+
+uniform float u_glareRange;
+uniform float u_glareConvergence;
+uniform float u_glareOppositeFactor;
+uniform float u_glareFactor;
+uniform float u_glareHardness;
+uniform float u_glareAngle;        // radians
+
+uniform float u_darkEdgeWidth;     // DIPs
+uniform float u_darkEdgeFactor;    // 0..1
+uniform float u_darkEdgeSoftness;  // DIPs
+uniform float u_darkEdgeFade;      // 0..1
+uniform float u_darkEdgeRange;     // 0..1
+uniform float u_darkEdgeLighting;  // 0..1
+uniform int u_contourCount;
+uniform float4 u_contourPoints[128];
+
+const float PI = 3.14159265359;
+const float N_R = 1.0 - 0.02;
+const float N_G = 1.0;
+const float N_B = 1.0 + 0.02;
+
+float safeAsin(float x) {
+    return asin(clamp(x, -1.0, 1.0));
+}
+
+// --- Exact CIE D65 sRGB <-> XYZ <-> Lab <-> LCH ---
+const float3 D65_WHITE = float3(0.95045592705, 1.0, 1.08905775076);
+const float3x3 RGB_TO_XYZ_M = float3x3(
+    0.4124, 0.3576, 0.1805,
+    0.2126, 0.7152, 0.0722,
+    0.0193, 0.1192, 0.9505
+);
+const float3x3 XYZ_TO_RGB_M = float3x3(
+     3.2406255, -1.537208 , -0.4986286,
+    -0.9689307,  1.8757561,  0.0415175,
+     0.0557101, -0.2040211,  1.0569959
+);
+
+float UNCOMPAND_SRGB(float a) {
+    a = max(a, 0.0);
+    return a > 0.04045 ? pow((a + 0.055) / 1.055, 2.4) : a / 12.92;
+}
+float COMPAND_RGB(float a) {
+    a = max(a, 0.0);
+    return a <= 0.0031308 ? 12.92 * a : 1.055 * pow(a, 0.41666666666) - 0.055;
+}
+float3 SRGB_TO_RGB(float3 srgb) {
+    return float3(UNCOMPAND_SRGB(srgb.x), UNCOMPAND_SRGB(srgb.y), UNCOMPAND_SRGB(srgb.z));
+}
+float3 RGB_TO_SRGB(float3 rgb) {
+    return float3(COMPAND_RGB(rgb.x), COMPAND_RGB(rgb.y), COMPAND_RGB(rgb.z));
+}
+float XYZ_TO_LAB_F(float x) {
+    return x > 0.00885645167 ? pow(max(x, 0.0), 0.333333333) : 7.78703703704 * x + 0.13793103448;
+}
+float3 SRGB_TO_LCH(float3 srgb) {
+    float3 xyz = SRGB_TO_RGB(srgb) * RGB_TO_XYZ_M;
+    float3 s = xyz / D65_WHITE;
+    s = float3(XYZ_TO_LAB_F(s.x), XYZ_TO_LAB_F(s.y), XYZ_TO_LAB_F(s.z));
+    float3 Lab = float3(116.0 * s.y - 16.0, 500.0 * (s.x - s.y), 200.0 * (s.y - s.z));
+    return float3(Lab.x, sqrt(dot(Lab.yz, Lab.yz)), atan(Lab.z, Lab.y) * 57.2957795131);
+}
+float LAB_TO_XYZ_F(float x) {
+    return x > 0.206897 ? x * x * x : 0.12841854934 * (x - 0.137931034);
+}
+float3 LCH_TO_SRGB(float3 LCh) {
+    float rad = LCh.z * 0.01745329251;
+    float3 Lab = float3(LCh.x, LCh.y * cos(rad), LCh.y * sin(rad));
+    float w = (Lab.x + 16.0) / 116.0;
+    float3 xyz = D65_WHITE * float3(
+        LAB_TO_XYZ_F(w + Lab.y / 500.0),
+        LAB_TO_XYZ_F(w),
+        LAB_TO_XYZ_F(w - Lab.z / 200.0)
+    );
+    return clamp(RGB_TO_SRGB(xyz * XYZ_TO_RGB_M), 0.0, 1.0);
+}
+
+// --- Exact Apple G2 Continuous Corner SDF ---
+float2 transitionPosition(float t, float4 k) {
+    return float2(k.x * (6.0 * t - 3.0 * t * t) + k.y * t * t * t, k.z * t * t * t);
+}
+
+float2 transitionTangent(float t, float4 k) {
+    return float2(6.0 * k.x * (1.0 - t) + 3.0 * k.y * t * t, 3.0 * k.z * t * t);
+}
+
+float2 transitionDistance(float2 p, float4 k) {
+    float2 endPt = float2(3.0 * k.x + k.y, k.z);
+    float low = 0.0;
+    float high = 1.0;
+    float t = 0.0;
+    float best = 1e30;
+    float2 previous = float2(0.0);
+    for (int i = 0; i < 8; i++) {
+        float from = float(i) / 8.0;
+        float2 nextPoint = transitionPosition(from + 0.125, k);
+        float2 edge = nextPoint - previous;
+        float along = clamp(dot(p - previous, edge) / max(dot(edge, edge), 1e-12), 0.0, 1.0);
+        float2 delta = p - mix(previous, nextPoint, along);
+        float dist2 = dot(delta, delta);
+        if (dist2 < best) {
+            best = dist2;
+            t = from + along / 8.0;
+            low = max(0.0, from - 0.125);
+            high = min(1.0, from + 0.25);
+        }
+        previous = nextPoint;
+    }
+    for (int i = 0; i < 10; i++) {
+        float2 offset = transitionPosition(t, k) - p;
+        float2 tangent = transitionTangent(t, k);
+        float f = dot(offset, tangent);
+        if (f > 0.0) high = t;
+        else low = t;
+        float2 second = float2(-6.0 * k.x + 6.0 * k.y * t, 6.0 * k.z * t);
+        float deriv = dot(tangent, tangent) + dot(offset, second);
+        float next = t - f / max(deriv, 1e-8);
+        if (abs(next - t) < 5e-7) break;
+        if (next <= low || next >= high || deriv <= 0.0) next = 0.5 * (low + high);
+        t = next;
+    }
+    float2 offset2 = p - transitionPosition(t, k);
+    float2 tangent2 = transitionTangent(t, k);
+    float2 result = float2(dot(offset2, offset2), dot(offset2, float2(tangent2.y, -tangent2.x)));
+    if (dot(p, p) < result.x) result = float2(dot(p, p), -p.y);
+    float2 endOffset = p - endPt;
+    if (dot(endOffset, endOffset) < result.x) {
+        result = float2(dot(endOffset, endOffset), dot(endOffset, float2(k.z, -k.y)));
+    }
+    return result;
+}
+
+float evalShapeSDF(float2 p) {
+    float2 local = p - u_center;
+    if (u_isCircle > 0.5) {
+        return length(local) - u_radius;
+    }
+    float2 q = abs(local);
+    float2 halfSize = u_halfSize;
+    float radius = u_radius;
+    if (radius < 1e-6) {
+        float2 d = q - halfSize;
+        return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+    }
+    q /= radius;
+    halfSize /= radius;
+    float4 top = u_cornerHorizontal;
+    float4 side = u_cornerVertical;
+    float2 start = max(halfSize - float2(1.0) - float2(top.w, side.w), float2(0.0));
+    float2 topOffset = q - float2(clamp(q.x, 0.0, start.x), halfSize.y);
+    float2 nearest = float2(dot(topOffset, topOffset), topOffset.y);
+    float2 sideOffset = q - float2(halfSize.x, clamp(q.y, 0.0, start.y));
+    if (dot(sideOffset, sideOffset) < nearest.x) nearest = float2(dot(sideOffset, sideOffset), sideOffset.x);
+
+    float2 radial = q - (halfSize - float2(1.0));
+    float2 sideNormal = float2(1.0, 0.0);
+    float2 topNormal = float2(0.0, 1.0);
+    if (side.z > 0.0) sideNormal = normalize(float2(side.y, side.z));
+    if (top.z > 0.0) topNormal = normalize(float2(top.z, top.y));
+    bool inArcCone = radial.x >= 0.0 && radial.y >= 0.0 &&
+        sideNormal.x * radial.y - sideNormal.y * radial.x > 0.0 &&
+        radial.x * topNormal.y - radial.y * topNormal.x > 0.0;
+    float2 circlePoint = inArcCone && dot(radial, radial) >= 1e-12
+        ? radial / max(length(radial), 1e-7)
+        : (dot(radial, sideNormal) >= dot(radial, topNormal) ? sideNormal : topNormal);
+    float2 circleOffset = radial - circlePoint;
+    float2 circleCandidate = float2(dot(circleOffset, circleOffset), dot(circleOffset, circlePoint));
+    if (circleCandidate.x < nearest.x) nearest = circleCandidate;
+
+    if (top.z > 0.0) {
+        float2 query = float2(q.x - start.x, halfSize.y - q.y);
+        float2 extent = float2(3.0 * top.x + top.y, top.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, top);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+    if (side.z > 0.0) {
+        float2 query = float2(q.y - start.y, halfSize.x - q.x);
+        float2 extent = float2(3.0 * side.x + side.y, side.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, side);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+    return sqrt(max(nearest.x, 0.0)) * (nearest.y < 0.0 ? -1.0 : 1.0) * radius;
+}
+
+float vec2ToAngle(float2 v) {
+    if (dot(v, v) < 1e-12) return 0.0;
+    float angle = atan(v.y, v.x);
+    if (angle < 0.0) angle += 2.0 * PI;
+    return angle;
+}
+
+float2 doublePhase(float2 v, float denom) {
+    return float2(v.x * v.x - v.y * v.y, 2.0 * v.x * v.y) / max(denom, 1e-12);
+}
+
+float2 rectangleContourPhase(float2 pixel) {
+    float bestDistance = 1e30;
+    float fraction = 0.0;
+    float4 prev = u_contourPoints[0];
+    for (int i = 1; i < 128; i++) {
+        if (i >= u_contourCount) break;
+        float4 cur = u_contourPoints[i];
+        float2 edge = cur.xy - prev.xy;
+        float t = clamp(dot(pixel - prev.xy, edge) / max(dot(edge, edge), 1e-6), 0.0, 1.0);
+        float2 offset = pixel - mix(prev.xy, cur.xy, t);
+        float dist2 = dot(offset, offset);
+        if (dist2 < bestDistance) {
+            bestDistance = dist2;
+            fraction = mix(prev.z, cur.z, t);
+        }
+        prev = cur;
+    }
+    {
+        float4 cur = u_contourPoints[0];
+        float2 edge = cur.xy - prev.xy;
+        float t = clamp(dot(pixel - prev.xy, edge) / max(dot(edge, edge), 1e-6), 0.0, 1.0);
+        float2 offset = pixel - mix(prev.xy, cur.xy, t);
+        float dist2 = dot(offset, offset);
+        if (dist2 < bestDistance) {
+            bestDistance = dist2;
+            fraction = mix(prev.z, cur.z + 1.0, t);
+        }
+    }
+    float phase = 4.0 * PI * fraction;
+    return float2(cos(phase), sin(phase));
+}
+
+float3 unpremulRgb(half4 c) {
+    float a = max(float(c.a), 1e-4);
+    return clamp(float3(c.rgb) / a, 0.0, 1.0);
+}
+
+float3 getTextureDispersion(float2 coord, float mixRate, float2 offsetDip, float factor) {
+    bool useDisp = (factor > 0.001) && (dot(offsetDip, offsetDip) > 1e-6);
+    float2 offR = useDisp ? offsetDip * (1.0 - (N_R - 1.0) * factor) : offsetDip;
+    float2 offG = offsetDip;
+    float2 offB = useDisp ? offsetDip * (1.0 - (N_B - 1.0) * factor) : offsetDip;
+
+    float3 blurRgb;
+    if (useDisp) {
+        blurRgb = float3(
+            unpremulRgb(u_blurredBg.eval(coord + offR)).r,
+            unpremulRgb(u_blurredBg.eval(coord + offG)).g,
+            unpremulRgb(u_blurredBg.eval(coord + offB)).b
+        );
+    } else {
+        blurRgb = unpremulRgb(u_blurredBg.eval(coord + offG));
+    }
+
+    if (mixRate >= 0.999) {
+        return blurRgb;
+    }
+
+    float3 bgRgb;
+    if (useDisp) {
+        bgRgb = float3(
+            unpremulRgb(u_bg.eval(coord + offR)).r,
+            unpremulRgb(u_bg.eval(coord + offG)).g,
+            unpremulRgb(u_bg.eval(coord + offB)).b
+        );
+    } else {
+        bgRgb = unpremulRgb(u_bg.eval(coord + offG));
+    }
+    return mix(bgRgb, blurRgb, mixRate);
+}
+
+half4 main(float2 coord) {
+    float dDip = evalShapeSDF(coord);
+    float aaHalf = max(0.75 / max(u_dpr, 1.0), 0.5);
+
+    // Completely outside silhouette + AA fringe: transparent so live canvas + cast shadow show through untouched.
+    if (dDip > aaHalf) {
+        return half4(0.0);
+    }
+
+    float nmerged = -dDip; // positive inward depth in DIPs
+    float edgeFactor = 0.0;
+    if (u_refThickness > 1e-4 && nmerged < u_refThickness) {
+        float x_R_ratio = 1.0 - nmerged / u_refThickness;
+        float thetaI = safeAsin(x_R_ratio * x_R_ratio);
+        float thetaT = safeAsin(sin(thetaI) / max(u_refFactor, 1.001));
+        edgeFactor = -tan(thetaT - thetaI);
+    }
+
+    // Fast path for flat interior beyond refraction/rim band (1 texture fetch, zero SDF gradient calls!)
+    float darkBand = u_darkEdgeWidth + max(u_darkEdgeSoftness, 0.5 / max(u_dpr, 1.0)) + 2.0 / max(u_dpr, 1.0);
+    if (edgeFactor <= 0.0 && nmerged > darkBand) {
+        float3 flatRgb = unpremulRgb(u_blurredBg.eval(coord));
+        flatRgb = mix(flatRgb, u_tint.rgb, u_tint.a * 0.8);
+        return half4(half3(flatRgb), 1.0);
+    }
+
+    // 1-device-pixel central difference gradient (replaces dFdx/dFdy cleanly)
+    float hPx = 1.0 / max(u_dpr, 1.0);
+    float dMx = 0.5 * (evalShapeSDF(coord + float2(hPx, 0.0)) - evalShapeSDF(coord - float2(hPx, 0.0))) / hPx;
+    float dMy = 0.5 * (evalShapeSDF(coord + float2(0.0, hPx)) - evalShapeSDF(coord - float2(0.0, hPx))) / hPx;
+    float2 gradSkia = float2(dMx, dMy);
+    float sdfGradLen = max(length(gradSkia), 1e-6);
+
+    // WebGL-oriented normal (Y UP) so glareAngle & darkEdge match liquid-glass-studio identically
+    float2 normalGl = float2(gradSkia.x, -gradSkia.y);
+    float normalLen = length(normalGl);
+
+    // Dark edge rim modulation
+    float insideDistance = max(nmerged / sdfGradLen, 0.0);
+    float edgeSoftness = max(u_darkEdgeSoftness, 0.5 / max(u_dpr, 1.0));
+    float rimShade = 0.0;
+    if (u_darkEdgeWidth > 0.0 && u_darkEdgeFactor > 0.0 &&
+        abs(dDip) / sdfGradLen < u_darkEdgeWidth + edgeSoftness + 2.0 / max(u_dpr, 1.0)) {
+        float2 localGl = float2(coord.x - u_center.x, -(coord.y - u_center.y));
+        float2 arcPhase = (u_isCircle > 0.5 || u_contourCount <= 1)
+            ? doublePhase(localGl, dot(localGl, localGl))
+            : rectangleContourPhase(localGl);
+        float2 physicalPhase = doublePhase(normalGl, normalLen * normalLen);
+        float2 phase = mix(arcPhase, physicalPhase, clamp(u_darkEdgeLighting, 0.0, 1.0));
+
+        float sig = dot(phase, float2(cos(2.0 * u_glareAngle), -sin(2.0 * u_glareAngle)));
+        float progress = acos(clamp(sig, -1.0, 1.0)) / PI;
+        float arcRate = (u_isCircle > 0.5 || u_contourCount <= 1)
+            ? (2.0 / (PI * max(u_radius, 1.0)))
+            : u_contourPoints[0].w;
+        float cov = clamp(u_darkEdgeRange, 0.0, 1.0);
+        float fade = cov * clamp(u_darkEdgeFade, 0.0, 1.0);
+        float antialias = max(arcRate / max(u_dpr, 1.0), 1e-5);
+        rimShade = (1.0 - smoothstep(
+            max(cov - max(fade, antialias), 0.0),
+            max(cov, 1e-5),
+            progress
+        )) * step(1e-5, cov);
+    }
+    float darkEdgeOpacity = u_darkEdgeFactor * rimShade *
+        step(0.0001, u_darkEdgeWidth) *
+        (1.0 - smoothstep(
+            max(u_darkEdgeWidth - edgeSoftness, 0.0),
+            u_darkEdgeWidth + edgeSoftness,
+            insideDistance
+        ));
+
+    float3 outRgb;
+    if (edgeFactor <= 0.0) {
+        outRgb = unpremulRgb(u_blurredBg.eval(coord));
+        outRgb = mix(outRgb, u_tint.rgb, u_tint.a * 0.8);
+    } else {
+        float edgeH = clamp(nmerged / max(u_refThickness, 1e-4), 0.0, 1.0);
+        float2 refOffsetDip = -gradSkia * edgeFactor * u_refDistance * 1414.213562;
+        float3 blurredPixel = getTextureDispersion(
+            coord,
+            u_blurEdge > 0 ? 1.0 : edgeH,
+            refOffsetDip,
+            u_refDispersion
+        );
+
+        // Basic tint
+        outRgb = mix(blurredPixel, u_tint.rgb, u_tint.a * 0.8);
+
+        // Exact Fresnel rim (CIE LCH)
+        if (u_refFresnelFactor > 0.0001 && u_refFresnelRange > 0.01) {
+            float fresnelBase = 1.0 - (nmerged / 1500.0) * pow(500.0 / u_refFresnelRange, 2.0) + u_refFresnelHardness;
+            float fresnelFactor = clamp(pow(max(fresnelBase, 0.0), 5.0), 0.0, 1.0);
+            if (fresnelFactor > 0.0001) {
+                float3 fresnelTintLCH = SRGB_TO_LCH(mix(float3(1.0), u_tint.rgb, u_tint.a * 0.5));
+                fresnelTintLCH.x = clamp(fresnelTintLCH.x + 20.0 * fresnelFactor * u_refFresnelFactor, 0.0, 100.0);
+                outRgb = mix(
+                    outRgb,
+                    LCH_TO_SRGB(fresnelTintLCH),
+                    clamp(fresnelFactor * u_refFresnelFactor * 0.7 * normalLen, 0.0, 1.0)
+                );
+            }
+        }
+
+        // Exact Directional Glare (CIE LCH, L clamped to 120.0, C + 30.0)
+        if (u_glareFactor > 0.0001 && u_glareRange > 0.01) {
+            float glareGeoBase = 1.0 - (nmerged / 1500.0) * pow(500.0 / u_glareRange, 2.0) + u_glareHardness;
+            float glareGeoFactor = clamp(pow(max(glareGeoBase, 0.0), 5.0), 0.0, 1.0);
+            if (glareGeoFactor > 0.0001) {
+                float2 unitNormalGl = normalLen > 1e-6 ? (normalGl / normalLen) : float2(0.0, 1.0);
+                float glareAngle = (vec2ToAngle(unitNormalGl) - PI * 0.25 + u_glareAngle) * 2.0;
+                bool glareFarside = (glareAngle > PI * 1.5 && glareAngle < PI * 3.5) || (glareAngle < -PI * 0.5);
+                float glareAngleFactor = (0.5 + sin(glareAngle) * 0.5) *
+                    (glareFarside ? 1.2 * u_glareOppositeFactor : 1.2) *
+                    u_glareFactor;
+                glareAngleFactor = clamp(pow(max(glareAngleFactor, 0.0), 0.1 + u_glareConvergence * 2.0), 0.0, 1.0);
+
+                float3 glareTintLCH = SRGB_TO_LCH(mix(blurredPixel, u_tint.rgb, u_tint.a * 0.5));
+                glareTintLCH.x = clamp(glareTintLCH.x + 150.0 * glareAngleFactor * glareGeoFactor, 0.0, 120.0);
+                glareTintLCH.y += 30.0 * glareAngleFactor * glareGeoFactor;
+
+                float glareWeight = clamp(glareAngleFactor * glareGeoFactor * normalLen, 0.0, 1.0);
+                outRgb = mix(outRgb, LCH_TO_SRGB(glareTintLCH), glareWeight);
+            }
+        }
+    }
+
+    // Apply dark edge AFTER Fresnel & Glare so bright plateau stays crisp
+    outRgb *= (1.0 - clamp(darkEdgeOpacity, 0.0, 1.0));
+
+    // Share silhouette coverage with bright rim including AA fringe
+    float coverage = 1.0 - smoothstep(-aaHalf, aaHalf, dDip);
+    return half4(half3(outRgb * coverage), half(coverage));
+}

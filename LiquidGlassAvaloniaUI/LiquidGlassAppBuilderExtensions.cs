@@ -1,25 +1,21 @@
 using Avalonia;
-using Avalonia.Rendering.Composition;
 
-namespace LiquidGlassAvaloniaUI
+namespace LiquidGlassAvaloniaUI;
+
+/// <summary>
+/// Optional Avalonia <see cref="AppBuilder"/> helpers for LiquidGlassAvaloniaUI v2.
+/// Controls work out of the box without calling this method; it simply configures a generous
+/// Skia GPU resource cache for multi-surface glass scenes.
+/// </summary>
+public static class LiquidGlassAppBuilderExtensions
 {
-    public static class LiquidGlassAppBuilderExtensions
+    public static AppBuilder UseLiquidGlassDefaults(
+        this AppBuilder builder,
+        long skiaMaxGpuResourceSizeBytes = 256L * 1024L * 1024L)
     {
-        public static AppBuilder UseLiquidGlassPerformanceDefaults(
-            this AppBuilder builder,
-            long skiaMaxGpuResourceSizeBytes = 256L * 1024L * 1024L,
-            int maxDirtyRects = 8)
+        return builder.With(new SkiaOptions
         {
-            return builder
-                .With(new CompositionOptions
-                {
-                    UseRegionDirtyRectClipping = true,
-                    MaxDirtyRects = maxDirtyRects
-                })
-                .With(new SkiaOptions
-                {
-                    MaxGpuResourceSizeBytes = skiaMaxGpuResourceSizeBytes
-                });
-        }
+            MaxGpuResourceSizeBytes = skiaMaxGpuResourceSizeBytes
+        });
     }
 }

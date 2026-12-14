@@ -1,0 +1,151 @@
+// Liquid Glass Pre-Backdrop SDF Cast Shadow Shader (SkSL)
+// Matches iyinchao/liquid-glass-studio fragment-bg.glsl cast shadow for 1..8 shapes with smin fusion.
+// Rendered BEFORE the backdrop snapshot so glass refraction & blur naturally capture the cast shadow.
+
+uniform int u_shapeCount;          // 1..8
+uniform float4 u_shapeRects[8];    // (cx, cy, halfW, halfH) in local DIPs
+uniform float4 u_shapeRadii[8];    // (radius, isCircle, 0, 0)
+uniform float4 u_cornerH[8];       // Apple G2 cubic transition (b, c, d, extraExtent)
+uniform float4 u_cornerV[8];
+uniform float u_mergeRate;         // smin k in DIPs
+
+uniform float u_shadowExpand;      // DIPs
+uniform float u_shadowFactor;      // 0..1
+uniform float2 u_shadowOffset;     // DIPs (+right, +down)
+uniform float4 u_shadowColor;      // straight sRGB (r, g, b, a)
+
+float2 transitionPosition(float t, float4 k) {
+    return float2(k.x * (6.0 * t - 3.0 * t * t) + k.y * t * t * t, k.z * t * t * t);
+}
+
+float2 transitionTangent(float t, float4 k) {
+    return float2(6.0 * k.x * (1.0 - t) + 3.0 * k.y * t * t, 3.0 * k.z * t * t);
+}
+
+float2 transitionDistance(float2 p, float4 k) {
+    float2 endPt = float2(3.0 * k.x + k.y, k.z);
+    float low = 0.0;
+    float high = 1.0;
+    float t = 0.0;
+    float best = 1e30;
+    float2 previous = float2(0.0);
+    for (int i = 0; i < 8; i++) {
+        float from = float(i) / 8.0;
+        float2 nextPoint = transitionPosition(from + 0.125, k);
+        float2 edge = nextPoint - previous;
+        float along = clamp(dot(p - previous, edge) / max(dot(edge, edge), 1e-12), 0.0, 1.0);
+        float2 delta = p - mix(previous, nextPoint, along);
+        float dist2 = dot(delta, delta);
+        if (dist2 < best) {
+            best = dist2;
+            t = from + along / 8.0;
+            low = max(0.0, from - 0.125);
+            high = min(1.0, from + 0.25);
+        }
+        previous = nextPoint;
+    }
+    for (int i = 0; i < 10; i++) {
+        float2 offset = transitionPosition(t, k) - p;
+        float2 tangent = transitionTangent(t, k);
+        float f = dot(offset, tangent);
+        if (f > 0.0) high = t;
+        else low = t;
+        float2 second = float2(-6.0 * k.x + 6.0 * k.y * t, 6.0 * k.z * t);
+        float deriv = dot(tangent, tangent) + dot(offset, second);
+        float next = t - f / max(deriv, 1e-8);
+        if (abs(next - t) < 5e-7) break;
+        if (next <= low || next >= high || deriv <= 0.0) next = 0.5 * (low + high);
+        t = next;
+    }
+    float2 offset2 = p - transitionPosition(t, k);
+    float2 tangent2 = transitionTangent(t, k);
+    float2 result = float2(dot(offset2, offset2), dot(offset2, float2(tangent2.y, -tangent2.x)));
+    if (dot(p, p) < result.x) result = float2(dot(p, p), -p.y);
+    float2 endOffset = p - endPt;
+    if (dot(endOffset, endOffset) < result.x) {
+        result = float2(dot(endOffset, endOffset), dot(endOffset, float2(k.z, -k.y)));
+    }
+    return result;
+}
+
+float continuousRoundedRectSDF(float2 p, float2 halfSize, float radius, float4 top, float4 side) {
+    p = abs(p);
+    if (radius < 1e-6) {
+        float2 d = p - halfSize;
+        return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+    }
+    p /= radius;
+    halfSize /= radius;
+    float2 start = max(halfSize - float2(1.0) - float2(top.w, side.w), float2(0.0));
+    float2 topOffset = p - float2(clamp(p.x, 0.0, start.x), halfSize.y);
+    float2 nearest = float2(dot(topOffset, topOffset), topOffset.y);
+    float2 sideOffset = p - float2(halfSize.x, clamp(p.y, 0.0, start.y));
+    if (dot(sideOffset, sideOffset) < nearest.x) nearest = float2(dot(sideOffset, sideOffset), sideOffset.x);
+
+    float2 radial = p - (halfSize - float2(1.0));
+    float2 sideNormal = float2(1.0, 0.0);
+    float2 topNormal = float2(0.0, 1.0);
+    if (side.z > 0.0) sideNormal = normalize(float2(side.y, side.z));
+    if (top.z > 0.0) topNormal = normalize(float2(top.z, top.y));
+    bool inArcCone = radial.x >= 0.0 && radial.y >= 0.0 &&
+        sideNormal.x * radial.y - sideNormal.y * radial.x > 0.0 &&
+        radial.x * topNormal.y - radial.y * topNormal.x > 0.0;
+    float2 circlePoint = inArcCone && dot(radial, radial) >= 1e-12
+        ? radial / max(length(radial), 1e-7)
+        : (dot(radial, sideNormal) >= dot(radial, topNormal) ? sideNormal : topNormal);
+    float2 circleOffset = radial - circlePoint;
+    float2 circleCandidate = float2(dot(circleOffset, circleOffset), dot(circleOffset, circlePoint));
+    if (circleCandidate.x < nearest.x) nearest = circleCandidate;
+
+    if (top.z > 0.0) {
+        float2 query = float2(p.x - start.x, halfSize.y - p.y);
+        float2 extent = float2(3.0 * top.x + top.y, top.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, top);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+    if (side.z > 0.0) {
+        float2 query = float2(p.y - start.y, halfSize.x - p.x);
+        float2 extent = float2(3.0 * side.x + side.y, side.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, side);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+    return sqrt(max(nearest.x, 0.0)) * (nearest.y < 0.0 ? -1.0 : 1.0) * radius;
+}
+
+float smin(float a, float b, float k) {
+    if (k <= 0.0) return min(a, b);
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float evalSceneSDF(float2 p) {
+    float merged = 1e6;
+    for (int i = 0; i < 8; i++) {
+        if (i >= u_shapeCount) break;
+        float4 r = u_shapeRects[i];
+        float4 rad = u_shapeRadii[i];
+        float di = (rad.y > 0.5)
+            ? (length(p - r.xy) - rad.x)
+            : continuousRoundedRectSDF(p - r.xy, r.zw, rad.x, u_cornerH[i], u_cornerV[i]);
+        merged = (i == 0) ? di : smin(merged, di, u_mergeRate);
+    }
+    return merged;
+}
+
+half4 main(float2 coord) {
+    if (u_shadowFactor <= 0.0001 || u_shadowExpand <= 0.0001 || u_shadowColor.a <= 0.0001) {
+        return half4(0.0);
+    }
+    float dShadow = evalSceneSDF(coord - u_shadowOffset);
+    // Smoothly taper to 0 before the operation padding edge (4.5 * u_shadowExpand) to avoid any bounding-box seam.
+    float taper = 1.0 - smoothstep(u_shadowExpand * 2.8, u_shadowExpand * 4.4, max(dShadow, 0.0));
+    float shadow = exp(-abs(dShadow) / u_shadowExpand) * 0.6 * u_shadowFactor * u_shadowColor.a * taper;
+    float a = clamp(shadow, 0.0, 1.0);
+    return half4(half3(u_shadowColor.rgb * a), half(a));
+}

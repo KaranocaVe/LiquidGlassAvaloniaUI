@@ -10,11 +10,15 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>LiquidGlassAvaloniaUI</PackageId>
     <Authors>KaranocaVe</Authors>
-    <Description>Physically-based Apple Liquid Glass UI controls for AvaloniaUI 12.2+ with zero-copy GPU backdrop refraction, dispersion, CIE LCH Fresnel/glare, G2 continuous corners, and SDF liquid merging.</Description>
+    <Description>Physically-based Apple Liquid Glass UI controls and 29+ iOS 26/27 components for AvaloniaUI 12.2+ with zero-copy GPU backdrop refraction, dispersion, CIE LCH Fresnel/glare, G2 continuous corners, SDF liquid merging, and crystal-lens interaction.</Description>
+    <PackageTags>avalonia;avaloniaui;liquid-glass;glassmorphism;ios26;ios27;skia;sksl;ui;controls;cross-platform</PackageTags>
+    <PackageProjectUrl>https://github.com/KaranocaVe/LiquidGlassAvaloniaUI</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/KaranocaVe/LiquidGlassAvaloniaUI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>

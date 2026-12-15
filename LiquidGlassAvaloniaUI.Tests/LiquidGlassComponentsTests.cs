@@ -578,43 +578,60 @@ public class LiquidGlassComponentsTests
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = 12,
-                    Margin = new Thickness(16, 12),
+                    Spacing = 8,
+                    Margin = new Thickness(12, 12),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     ClipToBounds = false,
                     Children =
                     {
-                        new GlassButton { Content = "Regular Glass", SurfaceStyle = GlassSurfaceStyle.Glass, ButtonSize = GlassButtonSize.Medium, MinHeight = 40 },
-                        new GlassIconButton { Content = new GlassSymbol(GlassIconKind.Heart, 17, labelBrush), SurfaceStyle = GlassSurfaceStyle.Glass, Size = 40 },
-                        new GlassButton { Content = "Prominent", SurfaceStyle = GlassSurfaceStyle.Glass, ButtonStyle = GlassButtonStyle.Prominent, ButtonSize = GlassButtonSize.Medium, MinHeight = 40 }
+                        new GlassButton { Content = "Regular", SurfaceStyle = GlassSurfaceStyle.Glass, ButtonSize = GlassButtonSize.Medium, MinHeight = 38, Padding = new Thickness(14, 0), FontSize = 13.5 },
+                        new GlassButton { Content = "Tinted", SurfaceStyle = GlassSurfaceStyle.Glass, ButtonStyle = GlassButtonStyle.Tinted, ButtonSize = GlassButtonSize.Medium, MinHeight = 38, Padding = new Thickness(14, 0), FontSize = 13.5 },
+                        new GlassButton { Content = "Prominent", SurfaceStyle = GlassSurfaceStyle.Glass, ButtonStyle = GlassButtonStyle.Prominent, ButtonSize = GlassButtonSize.Medium, MinHeight = 38, Padding = new Thickness(14, 0), FontSize = 13.5 },
+                        new GlassIconButton { Content = new GlassSymbol(GlassIconKind.Heart, 16, labelBrush), SurfaceStyle = GlassSurfaceStyle.Glass, Size = 38 }
                     }
                 }
             }
         };
 
-        // Scrolling text passing gently behind the frosted GlassTabBar + vivid tiles peeking at the bottom rim!
-        var scrollContentBelow = new StackPanel
+        // Tasteful colorful gradient art strip flowing underneath the floating frosted GlassTabBar
+        // so refraction & translucent glass coloration read vividly without clipped text!
+        var scrollContentBelow = new Grid
         {
-            Margin = new Thickness(16, 20, 16, 0),
-            Spacing = 28,
+            ColumnDefinitions = new ColumnDefinitions("*,10,*,10,*"),
+            Margin = new Thickness(16, 16, 16, 0),
+            Height = 76,
             Children =
             {
-                new TextBlock
+                new Border
                 {
-                    Text = "TOGGLE BUTTONS (TOGGLEBUTTON)",
-                    FontSize = 12,
-                    FontWeight = FontWeight.SemiBold,
-                    Foreground = secBrush,
-                    Margin = new Thickness(6, 12, 6, 0)
-                },
-                new UniformGrid
-                {
-                    Columns = 3,
-                    Children =
+                    CornerRadius = new CornerRadius(18),
+                    Background = new LinearGradientBrush
                     {
-                        new Border { Height = 46, Margin = new Thickness(4, 0), CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(Color.Parse("#007AFF")) },
-                        new Border { Height = 46, Margin = new Thickness(4, 0), CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(Color.Parse("#FF9500")) },
-                        new Border { Height = 46, Margin = new Thickness(4, 0), CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(Color.Parse("#FFCC00")) }
+                        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                        GradientStops = { new GradientStop(Color.Parse("#0A84FF"), 0), new GradientStop(Color.Parse("#5E5CE6"), 1) }
+                    }
+                },
+                new Border
+                {
+                    [Grid.ColumnProperty] = 2,
+                    CornerRadius = new CornerRadius(18),
+                    Background = new LinearGradientBrush
+                    {
+                        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                        GradientStops = { new GradientStop(Color.Parse("#FF6B35"), 0), new GradientStop(Color.Parse("#FF2D55"), 1) }
+                    }
+                },
+                new Border
+                {
+                    [Grid.ColumnProperty] = 4,
+                    CornerRadius = new CornerRadius(18),
+                    Background = new LinearGradientBrush
+                    {
+                        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                        GradientStops = { new GradientStop(Color.Parse("#30D158"), 0), new GradientStop(Color.Parse("#00C7BE"), 1) }
                     }
                 }
             }
@@ -722,12 +739,12 @@ public class LiquidGlassComponentsTests
             {
                 new TextBlock { Text = "Inbox", FontSize = 30, FontWeight = FontWeight.Bold, Foreground = white, Margin = new Thickness(0, 0, 0, 2) },
                 new TextBlock { Text = "Orion Labs · Updated Just Now", FontSize = 12.5, Foreground = sec, Margin = new Thickness(0, 0, 0, 12) },
-                MakeMailRow("Apple", "Pre-order the new iPhone 18 Pro now.", "iPhone 18 Pro and Max available starting 18.9...", "Yesterday", Color.FromRgb(145, 70, 255), true, true),
-                MakeMailRow("Marcus Vance", "Project Nova Launch", "The release branch is merged and ready for deployment...", "Wednesday", Color.FromRgb(64, 64, 72), true, false, "MV"),
-                MakeMailRow("Starlink", "Mini has arrived", "Portability in your backpack: Compact, lightweight...", "Tuesday", Color.FromRgb(90, 94, 102), true, true),
-                MakeMailRow("Sarah Jenkins", "Design tokens & Living Chrome specs", "Hey! Here are the updated Figma tokens and glass...", "Sep 10", Color.FromRgb(64, 64, 72), false, false, "SJ"),
-                MakeMailRow("GitHub", "[LiquidGlassAvaloniaUI] PR #42 merged", "CoreAnimation glassFace & _UILiquidLensView parity...", "Sep 9", Color.FromRgb(74, 76, 84), false, true),
-                MakeMailRow("Stripe", "Monthly payout report for August 2026", "Your payout has been submitted to your bank account...", "Sep 8", Color.FromRgb(112, 92, 255), false, true)
+                MakeMailRow("Apple Design", "Liquid Glass Materials Guide", "Updated optical guidelines for frosted platters and specular rims...", "Yesterday", Color.FromRgb(48, 118, 246), true, "AD"),
+                MakeMailRow("Marcus Vance", "Project Nova Launch", "The release branch is merged and ready for deployment...", "Wednesday", Color.FromRgb(56, 152, 134), true, "MV"),
+                MakeMailRow("Elena Rostova", "Metal Shader Benchmarks", "Dual-Kawase pass averaged 0.28 ms on Apple Silicon M3...", "Tuesday", Color.FromRgb(118, 92, 232), true, "ER"),
+                MakeMailRow("Sarah Jenkins", "Design tokens & Living Chrome", "Here are the updated typography tokens and dark glass specs...", "Sep 10", Color.FromRgb(218, 96, 78), false, "SJ"),
+                MakeMailRow("GitHub", "[LiquidGlassAvaloniaUI] v1.2", "CoreAnimation glassFace & _UILiquidLensView visual polish...", "Sep 9", Color.FromRgb(74, 82, 98), false, "GH"),
+                MakeMailRow("Stripe", "Monthly payout summary", "Your payout has been scheduled to your connected bank account...", "Sep 8", Color.FromRgb(94, 92, 230), false, "ST")
             }
         };
 
@@ -780,20 +797,20 @@ public class LiquidGlassComponentsTests
         return WrapPhoneBezel(scaffold, ThemeVariant.Dark, 370, 710, "Liquid Chrome & Context Menu", "iOS 27 Dark · Pinned Nav · Frosted Menu");
     }
 
-    private static Control MakeMailRow(string sender, string subject, string preview, string date, Color avatarBg, bool unread, bool useBagIcon, string? initials = null)
+    private static Control MakeMailRow(string sender, string subject, string preview, string date, Color avatarBg, bool unread, string initials)
     {
         var row = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("12,42,*,Auto"),
+            ColumnDefinitions = new ColumnDefinitions("12,44,*,Auto"),
             Margin = new Thickness(0, 9)
         };
 
         var dot = new Border
         {
-            Width = 8,
-            Height = 8,
+            Width = 7,
+            Height = 7,
             CornerRadius = new CornerRadius(4),
-            Background = new SolidColorBrush(Color.FromRgb(10, 132, 255)),
+            Background = new SolidColorBrush(Color.FromRgb(42, 156, 255)),
             VerticalAlignment = VerticalAlignment.Center,
             IsVisible = unread
         };
@@ -801,15 +818,32 @@ public class LiquidGlassComponentsTests
 
         var avatar = new Border
         {
-            Width = 34,
-            Height = 34,
-            CornerRadius = new CornerRadius(10),
-            Background = new SolidColorBrush(avatarBg),
+            Width = 36,
+            Height = 36,
+            CornerRadius = new CornerRadius(18),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(avatarBg, 0),
+                    new GradientStop(Color.FromRgb((byte)(avatarBg.R * 0.68), (byte)(avatarBg.G * 0.68), (byte)(avatarBg.B * 0.68)), 1)
+                }
+            },
+            BorderBrush = new SolidColorBrush(Color.FromArgb(44, 255, 255, 255)),
+            BorderThickness = new Thickness(0.75),
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 2, 8, 0),
-            Child = useBagIcon
-                ? new GlassSymbol(GlassIconKind.Bag, 17, Brushes.White)
-                : new TextBlock { Text = initials ?? "A", FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            Child = new TextBlock
+            {
+                Text = initials,
+                FontSize = 12.5,
+                FontWeight = FontWeight.SemiBold,
+                Foreground = Brushes.White,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
         };
         Grid.SetColumn(avatar, 1);
 
@@ -854,21 +888,25 @@ public class LiquidGlassComponentsTests
     {
         var pink = Color.FromRgb(255, 45, 85);
 
-        // Hero hot-pink Apple Music card + dark family card with bright pink silhouettes that flow behind the TabBar!
+        // Sleek editorial Apple Music hero card with layered luminous artwork
         var heroCard = new Border
         {
-            Height = 295,
+            Height = 250,
             CornerRadius = new CornerRadius(24),
+            ClipToBounds = true,
             Background = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.2, 1, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
-                    new GradientStop(Color.Parse("#FF0A54"), 0),
-                    new GradientStop(Color.Parse("#FA003F"), 1)
+                    new GradientStop(Color.Parse("#FF1E62"), 0),
+                    new GradientStop(Color.Parse("#D90445"), 0.55),
+                    new GradientStop(Color.Parse("#581845"), 1)
                 }
             },
+            BorderBrush = new SolidColorBrush(Color.FromArgb(46, 255, 255, 255)),
+            BorderThickness = new Thickness(1),
             Padding = new Thickness(20),
             Child = new Grid
             {
@@ -877,84 +915,49 @@ public class LiquidGlassComponentsTests
                 {
                     new TextBlock
                     {
-                        Text = "Music just for you.\n2 months free.",
-                        FontSize = 21,
+                        Text = "SPATIAL AUDIO MIX",
+                        FontSize = 11,
                         FontWeight = FontWeight.Bold,
-                        Foreground = Brushes.White,
-                        TextAlignment = TextAlignment.Center,
-                        HorizontalAlignment = HorizontalAlignment.Center
+                        LetterSpacing = 1.2,
+                        Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255))
                     },
                     new StackPanel
                     {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        HorizontalAlignment = HorizontalAlignment.Center,
                         VerticalAlignment = VerticalAlignment.Center,
+                        Spacing = 4,
                         [Grid.RowProperty] = 1,
                         Children =
                         {
-                            new GlassSymbol(GlassIconKind.Star, 30, Brushes.White),
-                            new TextBlock { Text = "Music", FontSize = 36, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center }
+                            new TextBlock { Text = "Midnight Optics", FontSize = 28, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
+                            new TextBlock { Text = "Curated electronic & ambient soundscapes", FontSize = 13, Foreground = new SolidColorBrush(Color.FromArgb(215, 255, 255, 255)) }
                         }
                     },
                     new StackPanel
                     {
-                        Spacing = 2,
-                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 10,
                         [Grid.RowProperty] = 2,
                         Children =
                         {
-                            new TextBlock { Text = "Accept Free Trial", FontSize = 13.5, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center },
-                            new TextBlock { Text = "2 months free, then $12.99/month", FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(190, 255, 255, 255)), HorizontalAlignment = HorizontalAlignment.Center }
+                            new GlassButton { Content = "Play Mix", ButtonStyle = GlassButtonStyle.Regular, SurfaceStyle = GlassSurfaceStyle.Glass, ButtonSize = GlassButtonSize.Small, MinHeight = 34 },
+                            new TextBlock { Text = "Dolby Atmos · Lossless", FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(Color.FromArgb(190, 255, 255, 255)) }
                         }
                     }
                 }
             }
         };
 
-        // Family card with bold hot-pink silhouettes sitting directly behind the floating dark GlassTabBar!
-        var familySilhouettes = new Canvas
+        // Vivid modern album artwork grid positioned directly behind the floating Mini-Player & GlassTabBar!
+        var albumGrid = new Grid
         {
-            Width = 220,
-            Height = 145,
-            HorizontalAlignment = HorizontalAlignment.Center,
+            ColumnDefinitions = new ColumnDefinitions("*,12,*"),
+            RowDefinitions = new RowDefinitions("142,12,142"),
             Children =
             {
-                // Left silhouette
-                new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = new SolidColorBrush(Color.Parse("#FA004B")), [Canvas.LeftProperty] = 26.0, [Canvas.TopProperty] = 22.0 },
-                new Border { Width = 70, Height = 80, CornerRadius = new CornerRadius(32), Background = new SolidColorBrush(Color.Parse("#FA004B")), [Canvas.LeftProperty] = 10.0, [Canvas.TopProperty] = 64.0 },
-                // Right silhouette
-                new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Background = new SolidColorBrush(Color.Parse("#FA004B")), [Canvas.LeftProperty] = 156.0, [Canvas.TopProperty] = 22.0 },
-                new Border { Width = 70, Height = 80, CornerRadius = new CornerRadius(32), Background = new SolidColorBrush(Color.Parse("#FA004B")), [Canvas.LeftProperty] = 140.0, [Canvas.TopProperty] = 64.0 },
-                // Center foreground silhouette
-                new Border { Width = 46, Height = 46, CornerRadius = new CornerRadius(23), Background = new SolidColorBrush(Color.Parse("#FF1A60")), [Canvas.LeftProperty] = 87.0, [Canvas.TopProperty] = 8.0 },
-                new Border { Width = 92, Height = 96, CornerRadius = new CornerRadius(40), Background = new SolidColorBrush(Color.Parse("#FF1A60")), [Canvas.LeftProperty] = 64.0, [Canvas.TopProperty] = 58.0 }
-            }
-        };
-
-        var familyCard = new Border
-        {
-            Height = 290,
-            CornerRadius = new CornerRadius(24),
-            Background = new SolidColorBrush(Color.FromRgb(26, 26, 28)),
-            Padding = new Thickness(18, 22, 18, 0),
-            ClipToBounds = true,
-            Child = new StackPanel
-            {
-                Spacing = 14,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "Music for the whole\nfamily. 2 months free.",
-                        FontSize = 20,
-                        FontWeight = FontWeight.Bold,
-                        Foreground = Brushes.White,
-                        TextAlignment = TextAlignment.Center,
-                        HorizontalAlignment = HorizontalAlignment.Center
-                    },
-                    familySilhouettes
-                }
+                MakeAlbumTile("Solar Drift", "Aurora Lab", "#FF6B35", "#FF1E62", 0, 0),
+                MakeAlbumTile("Deep Glass", "Karanoca", "#007AFF", "#00D4FF", 2, 0),
+                MakeAlbumTile("Neon Pulse", "Vance Trio", "#BF5AF2", "#FF2D55", 0, 2),
+                MakeAlbumTile("Emerald Sky", "Sora Wave", "#30D158", "#0A84FF", 2, 2)
             }
         };
 
@@ -970,9 +973,11 @@ public class LiquidGlassComponentsTests
                     Width = 34,
                     Height = 34,
                     CornerRadius = new CornerRadius(17),
-                    Background = new SolidColorBrush(Color.FromRgb(48, 48, 52)),
+                    Background = new SolidColorBrush(Color.FromRgb(44, 44, 50)),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)),
+                    BorderThickness = new Thickness(1),
                     [Grid.ColumnProperty] = 1,
-                    Child = new TextBlock { Text = "LG", FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(pink), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                    Child = new TextBlock { Text = "LG", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(pink), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
                 }
             }
         };
@@ -982,7 +987,17 @@ public class LiquidGlassComponentsTests
             Children =
             {
                 headerRow,
-                new StackPanel { Margin = new Thickness(14, 0), Spacing = 14, Children = { heroCard, familyCard } }
+                new StackPanel
+                {
+                    Margin = new Thickness(14, 0),
+                    Spacing = 14,
+                    Children =
+                    {
+                        heroCard,
+                        new TextBlock { Text = "Recently Played", FontSize = 17, FontWeight = FontWeight.Bold, Foreground = Brushes.White, Margin = new Thickness(4, 2, 0, -4) },
+                        albumGrid
+                    }
+                }
             }
         };
 
@@ -1058,6 +1073,41 @@ public class LiquidGlassComponentsTests
         };
 
         return WrapPhoneBezel(root, ThemeVariant.Dark, 370, 710, "Tab Bar Refraction", "iOS 27 Dark · Stained-Glass Obsidian · Search Orb");
+    }
+
+    private static Control MakeAlbumTile(string title, string artist, string hexA, string hexB, int col, int row)
+    {
+        var tile = new Border
+        {
+            CornerRadius = new CornerRadius(18),
+            ClipToBounds = true,
+            BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)),
+            BorderThickness = new Thickness(0.75),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.Parse(hexA), 0),
+                    new GradientStop(Color.Parse(hexB), 1)
+                }
+            },
+            Padding = new Thickness(14),
+            Child = new StackPanel
+            {
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Spacing = 2,
+                Children =
+                {
+                    new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
+                    new TextBlock { Text = artist, FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)) }
+                }
+            }
+        };
+        Grid.SetColumn(tile, col);
+        Grid.SetRow(tile, row);
+        return tile;
     }
 
     private static Control WrapPhoneBezel(Control content, ThemeVariant variant, double width, double height, string title, string subtitle)

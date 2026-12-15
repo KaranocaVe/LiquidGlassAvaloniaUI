@@ -64,13 +64,24 @@ public class DemoIntegrationTests
             Assert.NotNull(stripesFrame);
             SaveIfSet(stripesFrame!, visualDir, "demo-03-studio-stripes.png");
 
-            // 4. Components Gallery tab (Dark & Light modes + Live Toast, Dialog & Sheet overlays!)
+            // 4. Components Gallery tab (All 4 Theme × Surface combinations + Live Overlays!)
             vm.ActiveBackdrop = StudioBackdrop.Tahoe;
             vm.ActiveTab = StudioTab.Components;
+            Assert.False(vm.ComponentsSolidCards);
+            Assert.False(vm.ShowBackdropTypography);
+            Assert.False(vm.ShowBottomBackdropBar);
+
             vm.ComponentsLightMode = false;
-            var componentsDarkFrame = window.CaptureRenderedFrame();
-            Assert.NotNull(componentsDarkFrame);
-            SaveIfSet(componentsDarkFrame!, visualDir, "demo-06-components-dark.png");
+            vm.ComponentsSolidCards = false;
+            var componentsDarkGlassFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(componentsDarkGlassFrame);
+            SaveIfSet(componentsDarkGlassFrame!, visualDir, "demo-06-components-dark-glass.png");
+
+            vm.ComponentsSolidCards = true;
+            var componentsDarkSolidFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(componentsDarkSolidFrame);
+            SaveIfSet(componentsDarkSolidFrame!, visualDir, "demo-06b-components-dark-solid.png");
+            vm.ComponentsSolidCards = false;
 
             // Open Toast overlay and assert compact pill height (< 120 DIPs, never stretched vertically!)
             vm.ToastType = GlassToastType.Success;
@@ -99,9 +110,30 @@ public class DemoIntegrationTests
             vm.IsSheetOpen = false;
 
             vm.ComponentsLightMode = true;
-            var componentsLightFrame = window.CaptureRenderedFrame();
-            Assert.NotNull(componentsLightFrame);
-            SaveIfSet(componentsLightFrame!, visualDir, "demo-07-components-light.png");
+            vm.ComponentsSolidCards = false;
+            var componentsLightGlassFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(componentsLightGlassFrame);
+            SaveIfSet(componentsLightGlassFrame!, visualDir, "demo-07-components-light-glass.png");
+
+            vm.ComponentsSolidCards = true;
+            var componentsLightSolidFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(componentsLightSolidFrame);
+            SaveIfSet(componentsLightSolidFrame!, visualDir, "demo-07b-components-light-solid.png");
+
+            // Narrow responsive viewport verification (720×480): BrandPill hides, single-column layout activates, zero overlap!
+            vm.ComponentsLightMode = false;
+            vm.ComponentsSolidCards = false;
+            window.Width = 720;
+            window.Height = 480;
+            var narrowFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(narrowFrame);
+            var brandPill = view.FindControl<Control>("BrandPill");
+            Assert.NotNull(brandPill);
+            Assert.False(brandPill!.IsVisible);
+            SaveIfSet(narrowFrame!, visualDir, "demo-11-components-narrow-720.png");
+
+            window.Width = 1280;
+            window.Height = 800;
 
             // 5. UI Showcase tab (Tahoe backdrop: stacked glass + interactive pills + liquid dock)
             vm.ActiveBackdrop = StudioBackdrop.Tahoe;

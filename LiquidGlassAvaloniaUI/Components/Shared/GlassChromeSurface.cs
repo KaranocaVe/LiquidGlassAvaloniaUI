@@ -206,7 +206,10 @@ public class GlassChromeSurface : ContentControl
     private void EnsureGeometryCache(double width, double height)
     {
         double radius = ResolveEffectiveRadius(width, height);
-        double smoothing = Math.Clamp(CornerSmoothing, 0.0, 1.0);
+        // Apple SwiftUI Capsule() uses pure semicircular endcaps (smoothing = 0) when radius hits half the short side;
+        // RoundedRectangle(..., style: .continuous) uses true G² squircle smoothing.
+        bool isFullCapsule = radius >= Math.Min(width, height) * 0.5 - 0.25;
+        double smoothing = isFullCapsule ? 0.0 : Math.Clamp(CornerSmoothing, 0.0, 1.0);
         var key = (Math.Round(width, 2), Math.Round(height, 2), Math.Round(radius, 2), Math.Round(smoothing, 3));
         if (key == _geomKey && _cachedClip is not null)
             return;
@@ -256,7 +259,7 @@ public class GlassChromeSurface : ContentControl
         context.Custom(new LiquidGlassChromeShadowOperation(
             shadowBounds,
             size,
-            _cachedShape.Radius,
+            _cachedShape,
             p.ShadowAlpha,
             p.ShadowSigmaDip,
             p.ShadowOffsetY));

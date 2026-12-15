@@ -63,7 +63,7 @@ uniform float u_touchIntensity;    // 0..1
 
 const float3 LUMA_WEIGHTS = float3(0.2126, 0.7152, 0.0722);
 
-// --- Exact Apple G2 Continuous Corner SDF ---
+// --- Exact Apple G2 Continuous Corner SDF (normalized unit-radius space matching LiquidGlassSingle.sksl) ---
 float2 transitionPosition(float t, float4 k) {
     return float2(k.x * (6.0 * t - 3.0 * t * t) + k.y * t * t * t, k.z * t * t * t);
 }
@@ -76,112 +76,120 @@ float2 transitionDistance(float2 p, float4 k) {
     float2 endPt = float2(3.0 * k.x + k.y, k.z);
     float low = 0.0;
     float high = 1.0;
-    for (int i = 0; i < 6; i++) {
-        float mid = 0.5 * (low + high);
-        float2 pos = transitionPosition(mid, k);
-        float2 tanVec = transitionTangent(mid, k);
-        if (dot(pos - p, tanVec) > 0.0) {
-            high = mid;
-        } else {
-            low = mid;
+    float t = 0.0;
+    float best = 1e30;
+    float2 previous = float2(0.0);
+    for (int i = 0; i < 8; i++) {
+        float from = float(i) / 8.0;
+        float2 nextPoint = transitionPosition(from + 0.125, k);
+        float2 edge = nextPoint - previous;
+        float along = clamp(dot(p - previous, edge) / max(dot(edge, edge), 1e-12), 0.0, 1.0);
+        float2 delta = p - mix(previous, nextPoint, along);
+        float dist2 = dot(delta, delta);
+        if (dist2 < best) {
+            best = dist2;
+            t = from + along / 8.0;
+            low = max(0.0, from - 0.125);
+            high = min(1.0, from + 0.25);
         }
+        previous = nextPoint;
     }
-    float t = 0.5 * (low + high);
-    for (int i = 0; i < 3; i++) {
-        float2 pos = transitionPosition(t, k);
-        float2 tanVec = transitionTangent(t, k);
-        float2 d2 = float2(-6.0 * k.x + 6.0 * k.y * t, 6.0 * k.z * t);
-        float f = dot(pos - p, tanVec);
-        float df = dot(tanVec, tanVec) + dot(pos - p, d2);
-        if (abs(df) > 1e-6) {
-            t = clamp(t - f / df, 0.0, 1.0);
-        }
+    for (int i = 0; i < 10; i++) {
+        float2 offset = transitionPosition(t, k) - p;
+        float2 tangent = transitionTangent(t, k);
+        float f = dot(offset, tangent);
+        if (f > 0.0) high = t;
+        else low = t;
+        float2 second = float2(-6.0 * k.x + 6.0 * k.y * t, 6.0 * k.z * t);
+        float deriv = dot(tangent, tangent) + dot(offset, second);
+        float next = t - f / max(deriv, 1e-8);
+        if (abs(next - t) < 5e-7) break;
+        if (next <= low || next >= high || deriv <= 0.0) next = 0.5 * (low + high);
+        t = next;
     }
-    float2 q = transitionPosition(t, k);
-    float2 tanVec = transitionTangent(t, k);
-    float dist = length(p - q);
-    float crossZ = tanVec.x * (p.y - q.y) - tanVec.y * (p.x - q.x);
-    float s = crossZ >= 0.0 ? -1.0 : 1.0;
-    return float2(dist * s, t);
-}
-
-float continuousRoundedRectSDF(float2 p, float2 b, float r, float4 hK, float4 vK) {
-    float2 ap = abs(p);
-    if (r <= 0.001) {
-        float2 d = ap - b;
-        return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    float2 offset2 = p - transitionPosition(t, k);
+    float2 tangent2 = transitionTangent(t, k);
+    float2 result = float2(dot(offset2, offset2), dot(offset2, float2(tangent2.y, -tangent2.x)));
+    if (dot(p, p) < result.x) result = float2(dot(p, p), -p.y);
+    float2 endOffset = p - endPt;
+    if (dot(endOffset, endOffset) < result.x) {
+        result = float2(dot(endOffset, endOffset), dot(endOffset, float2(k.z, -k.y)));
     }
-
-    float minSide = min(b.x, b.y);
-    float rad = min(r, minSide);
-    float hExt = hK.w;
-    float vExt = vK.w;
-
-    if (hExt <= 1e-4 && vExt <= 1e-4) {
-        float2 q = ap - b + float2(rad);
-        return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
-    }
-
-    float xStart = max(0.0, b.x - rad - hExt);
-    float yStart = max(0.0, b.y - rad - vExt);
-
-    if (ap.x <= xStart && ap.y <= yStart) {
-        return max(ap.x - b.x, ap.y - b.y);
-    }
-
-    float2 hEnd = float2(3.0 * hK.x + hK.y, hK.z);
-    float2 vEnd = float2(3.0 * vK.x + vK.y, vK.z);
-    float2 arcCenter = float2(b.x - rad, b.y - rad);
-
-    float2 hP = float2(ap.x - xStart, b.y - ap.y);
-    float2 vP = float2(ap.y - yStart, b.x - ap.x);
-
-    float dH = 1e6;
-    if (hExt > 1e-4) {
-        dH = transitionDistance(hP, hK).x;
-    } else {
-        dH = ap.y - b.y;
-    }
-
-    float dV = 1e6;
-    if (vExt > 1e-4) {
-        dV = transitionDistance(vP, vK).x;
-    } else {
-        dV = ap.x - b.x;
-    }
-
-    float2 toArc = ap - arcCenter;
-    float dArc = length(toArc) - rad;
-
-    // Select active Voronoi sector smoothly.
-    float2 hJoin = float2(xStart + hEnd.x, b.y - hEnd.y);
-    float2 vJoin = float2(b.x - vEnd.y, yStart + vEnd.x);
-    float2 nH = normalize(hJoin - arcCenter);
-    float2 nV = normalize(vJoin - arcCenter);
-    float2 dir = length(toArc) > 1e-5 ? normalize(toArc) : float2(0.7071, 0.7071);
-
-    float angleH = atan(nH.y, nH.x);
-    float angleV = atan(nV.y, nV.x);
-    float angleP = atan(dir.y, dir.x);
-
-    if (ap.x <= xStart) {
-        return ap.y - b.y;
-    }
-    if (ap.y <= yStart) {
-        return ap.x - b.x;
-    }
-    if (angleP >= angleV && angleP <= angleH) {
-        return dArc;
-    }
-    return angleP > angleH ? dH : dV;
+    return result;
 }
 
 float shapeSDF(float2 pos) {
-    float2 p = pos - u_center;
+    float2 local = pos - u_center;
     if (u_isCircle > 0.5) {
-        return length(p) - min(u_halfSize.x, u_halfSize.y);
+        return length(local) - min(u_halfSize.x, u_halfSize.y);
     }
-    return continuousRoundedRectSDF(p, u_halfSize, u_radius, u_cornerHorizontal, u_cornerVertical);
+
+    float2 q = abs(local);
+    float2 halfSize = u_halfSize;
+    float radius = min(u_radius, min(halfSize.x, halfSize.y));
+    if (radius < 1e-4) {
+        float2 d = q - halfSize;
+        return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+    }
+
+    float4 top = u_cornerHorizontal;
+    float4 side = u_cornerVertical;
+    // Fast exact stadium / circular rounded-rect path when corner smoothing is disabled (e.g. full capsules).
+    if (top.z <= 1e-5 && side.z <= 1e-5) {
+        float2 d = q - halfSize + float2(radius);
+        return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
+    }
+
+    // Normalize into unit-radius coordinates matching ContinuousCornerMath.BuildSmoothCorners.
+    q /= radius;
+    halfSize /= radius;
+    float2 start = max(halfSize - float2(1.0) - float2(top.w, side.w), float2(0.0));
+
+    float2 topOffset = q - float2(clamp(q.x, 0.0, start.x), halfSize.y);
+    float2 nearest = float2(dot(topOffset, topOffset), topOffset.y);
+    float2 sideOffset = q - float2(halfSize.x, clamp(q.y, 0.0, start.y));
+    if (dot(sideOffset, sideOffset) < nearest.x) {
+        nearest = float2(dot(sideOffset, sideOffset), sideOffset.x);
+    }
+
+    float2 radial = q - (halfSize - float2(1.0));
+    float2 sideNormal = float2(1.0, 0.0);
+    float2 topNormal = float2(0.0, 1.0);
+    if (side.z > 0.0) sideNormal = normalize(float2(side.y, side.z));
+    if (top.z > 0.0) topNormal = normalize(float2(top.z, top.y));
+
+    bool inArcCone = radial.x >= 0.0 && radial.y >= 0.0 &&
+        sideNormal.x * radial.y - sideNormal.y * radial.x > 0.0 &&
+        radial.x * topNormal.y - radial.y * topNormal.x > 0.0;
+    float2 circlePoint = inArcCone && dot(radial, radial) >= 1e-12
+        ? radial / max(length(radial), 1e-7)
+        : (dot(radial, sideNormal) >= dot(radial, topNormal) ? sideNormal : topNormal);
+    float2 circleOffset = radial - circlePoint;
+    float2 circleCandidate = float2(dot(circleOffset, circleOffset), dot(circleOffset, circlePoint));
+    if (circleCandidate.x < nearest.x) {
+        nearest = circleCandidate;
+    }
+
+    if (top.z > 0.0) {
+        float2 query = float2(q.x - start.x, halfSize.y - q.y);
+        float2 extent = float2(3.0 * top.x + top.y, top.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, top);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+    if (side.z > 0.0) {
+        float2 query = float2(q.y - start.y, halfSize.x - q.x);
+        float2 extent = float2(3.0 * side.x + side.y, side.z);
+        float2 boxOffset = max(max(-query, query - extent), float2(0.0));
+        if (dot(boxOffset, boxOffset) < nearest.x) {
+            float2 candidate = transitionDistance(query, side);
+            if (candidate.x < nearest.x) nearest = candidate;
+        }
+    }
+
+    return sqrt(max(nearest.x, 0.0)) * (nearest.y < 0.0 ? -1.0 : 1.0) * radius;
 }
 
 // Analytical rounded-rect outward normal (used for CoreAnimation nativePlatterNormal).

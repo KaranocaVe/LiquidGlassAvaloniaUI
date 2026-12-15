@@ -329,7 +329,7 @@ public class LiquidGlassComponentsTests
         if (!string.IsNullOrWhiteSpace(VisualOutDir) || !string.IsNullOrWhiteSpace(ReadmeDir))
         {
             var sheet3 = BuildOverlaysSheet();
-            SaveWindowMulti(sheet3, 1180, 660,
+            SaveWindowMulti(sheet3, 1360, 680,
                 VisualOutDir is not null ? Path.Combine(VisualOutDir, "components-03-overlays.png") : null,
                 ReadmeDir is not null ? Path.Combine(ReadmeDir, "components-overlays.png") : null);
         }
@@ -1112,19 +1112,43 @@ public class LiquidGlassComponentsTests
 
     private static Control WrapPhoneBezel(Control content, ThemeVariant variant, double width, double height, string title, string subtitle)
     {
-        var phone = new Border
+        bool dark = variant == ThemeVariant.Dark;
+        const double radius = 44.0;
+        var clipGeom = LiquidGlassAvaloniaUI.Geometry.ContinuousCornerMath.BuildClipGeometry(width, height, radius, 1.0);
+
+        var clippedContent = new Panel
         {
             Width = width,
             Height = height,
-            CornerRadius = new CornerRadius(42),
-            ClipToBounds = true,
-            BorderBrush = new SolidColorBrush(Color.FromArgb(55, 255, 255, 255)),
-            BorderThickness = new Thickness(1.5),
-            Child = new ThemeVariantScope
+            Clip = clipGeom,
+            Children =
             {
-                RequestedThemeVariant = variant,
-                Child = content
+                new ThemeVariantScope
+                {
+                    RequestedThemeVariant = variant,
+                    Child = content
+                }
             }
+        };
+
+        // Separate top-layer G² squircle bezel stroke matching clipGeom to 0.00px!
+        var bezelRing = new Avalonia.Controls.Shapes.Path
+        {
+            Width = width,
+            Height = height,
+            Data = clipGeom,
+            Fill = Brushes.Transparent,
+            Stroke = new SolidColorBrush(dark ? Color.FromArgb(68, 255, 255, 255) : Color.FromArgb(56, 255, 255, 255)),
+            StrokeThickness = 1.5,
+            IsHitTestVisible = false
+        };
+
+        var phone = new Grid
+        {
+            Width = width,
+            Height = height,
+            ClipToBounds = false,
+            Children = { clippedContent, bezelRing }
         };
 
         return new StackPanel
@@ -1248,44 +1272,64 @@ public class LiquidGlassComponentsTests
             }
         };
 
-        var darkSheet = new Border
+        const double sheetBezelW = 280.0;
+        const double sheetBezelH = 460.0;
+        const double sheetBezelR = 44.0;
+        var sheetClip = LiquidGlassAvaloniaUI.Geometry.ContinuousCornerMath.BuildClipGeometry(sheetBezelW, sheetBezelH, sheetBezelR, 1.0);
+
+        var darkSheet = new Grid
         {
-            Width = 270,
-            Height = 460,
-            CornerRadius = new CornerRadius(36),
-            ClipToBounds = true,
-            BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
-            BorderThickness = new Thickness(1),
-            Child = new Grid
+            Width = sheetBezelW,
+            Height = sheetBezelH,
+            ClipToBounds = false,
+            Children =
             {
-                Children =
+                new Panel
                 {
-                    new Border { Background = new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)) },
-                    new GlassSheet
+                    Width = sheetBezelW,
+                    Height = sheetBezelH,
+                    Clip = sheetClip,
+                    Children =
                     {
-                        IsOpen = true,
-                        Detent = GlassSheetDetent.Large,
-                        SurfaceStyle = GlassSurfaceStyle.Glass,
-                        Header = "New Message",
-                        Content = new StackPanel
+                        new Border { Background = new SolidColorBrush(Color.FromArgb(95, 4, 8, 16)) },
+                        new GlassSheet
                         {
-                            Spacing = 10,
-                            Margin = new Thickness(4, 2),
-                            Children =
+                            IsOpen = true,
+                            Detent = GlassSheetDetent.Large,
+                            SurfaceStyle = GlassSurfaceStyle.Glass,
+                            // Exact Apple concentric corner radius: R_outer (44) - Margin (10) = 34
+                            CornerRadius = new CornerRadius(34),
+                            Header = "New Message",
+                            Content = new StackPanel
                             {
-                                new GlassTextField { Watermark = "To: design@apple.com", SurfaceStyle = GlassSurfaceStyle.Solid },
-                                new GlassTextField { Watermark = "Subject: iOS 27 Parity", SurfaceStyle = GlassSurfaceStyle.Solid },
-                                new GlassGroupedSection
+                                Spacing = 10,
+                                Margin = new Thickness(4, 2),
+                                Children =
                                 {
-                                    SurfaceStyle = GlassSurfaceStyle.Solid,
-                                    Items =
+                                    new GlassTextField { Watermark = "To: design@apple.com", SurfaceStyle = GlassSurfaceStyle.Solid },
+                                    new GlassTextField { Watermark = "Subject: iOS 27 Parity", SurfaceStyle = GlassSurfaceStyle.Solid },
+                                    new GlassGroupedSection
                                     {
-                                        new GlassListTile { Title = "High Priority", Trailing = new GlassSwitch { IsChecked = true } }
+                                        SurfaceStyle = GlassSurfaceStyle.Solid,
+                                        Items =
+                                        {
+                                            new GlassListTile { Title = "High Priority", Trailing = new GlassSwitch { IsChecked = true } }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                },
+                new Avalonia.Controls.Shapes.Path
+                {
+                    Width = sheetBezelW,
+                    Height = sheetBezelH,
+                    Data = sheetClip,
+                    Fill = Brushes.Transparent,
+                    Stroke = new SolidColorBrush(Color.FromArgb(68, 255, 255, 255)),
+                    StrokeThickness = 1.5,
+                    IsHitTestVisible = false
                 }
             }
         };

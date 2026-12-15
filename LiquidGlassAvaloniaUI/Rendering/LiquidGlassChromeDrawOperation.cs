@@ -232,7 +232,7 @@ internal sealed class LiquidGlassChromeShadowOperation : ICustomDrawOperation
 {
     private readonly Rect _bounds;
     private readonly Size _shapeSize;
-    private readonly float _radius;
+    private readonly LiquidGlassShapeDescriptor _shape;
     private readonly float _alpha;
     private readonly float _sigmaDip;
     private readonly float _offsetY;
@@ -240,14 +240,14 @@ internal sealed class LiquidGlassChromeShadowOperation : ICustomDrawOperation
     public LiquidGlassChromeShadowOperation(
         Rect bounds,
         Size shapeSize,
-        float radius,
+        LiquidGlassShapeDescriptor shape,
         float alpha,
         float sigmaDip,
         float offsetY)
     {
         _bounds = bounds;
         _shapeSize = shapeSize;
-        _radius = radius;
+        _shape = shape;
         _alpha = alpha;
         _sigmaDip = sigmaDip;
         _offsetY = offsetY;
@@ -272,10 +272,8 @@ internal sealed class LiquidGlassChromeShadowOperation : ICustomDrawOperation
 
         float w = (float)_shapeSize.Width;
         float h = (float)_shapeSize.Height;
-        float r = MathF.Min(_radius, MathF.Min(w, h) * 0.5f);
+        float r = MathF.Min(_shape.Radius, MathF.Min(w, h) * 0.5f);
 
-        using var shapeRRect = new SKRoundRect(SKRect.Create(0, 0, w, h), r, r);
-        using var shiftedRRect = new SKRoundRect(SKRect.Create(0, _offsetY, w, h), r, r);
         using var blur = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, _sigmaDip);
         using var paint = new SKPaint
         {
@@ -285,10 +283,42 @@ internal sealed class LiquidGlassChromeShadowOperation : ICustomDrawOperation
         };
 
         canvas.Save();
-        // Clip strictly OUTSIDE the glass silhouette so translucent glass never darkens from its own shadow.
-        canvas.ClipRoundRect(shapeRRect, SKClipOperation.Difference, antialias: true);
-        canvas.DrawRoundRect(shiftedRRect, paint);
+        // Clip strictly OUTSIDE the exact glass silhouette (G² squircle or capsule) so translucent glass never darkens from its own shadow.
+        if (!_shape.IsCircle && _shape.Smoothing > 0.001f && r > 0.5f)
+        {
+            using var path = BuildContinuousSkPath(w, h, r, _shape.Smoothing, 0f);
+            using var shiftedPath = BuildContinuousSkPath(w, h, r, _shape.Smoothing, _offsetY);
+            canvas.ClipPath(path, SKClipOperation.Difference, antialias: true);
+            canvas.DrawPath(shiftedPath, paint);
+        }
+        else
+        {
+            using var shapeRRect = new SKRoundRect(SKRect.Create(0, 0, w, h), r, r);
+            using var shiftedRRect = new SKRoundRect(SKRect.Create(0, _offsetY, w, h), r, r);
+            canvas.ClipRoundRect(shapeRRect, SKClipOperation.Difference, antialias: true);
+            canvas.DrawRoundRect(shiftedRRect, paint);
+        }
         canvas.Restore();
+    }
+
+    private static SKPath BuildContinuousSkPath(float width, float height, float radius, float smoothing, float offsetY)
+    {
+        var q = ContinuousCornerMath.SampleSmoothQuarter(width, height, radius, smoothing, segmentsPerPiece: 16);
+        float cx = width * 0.5f;
+        float cy = height * 0.5f + offsetY;
+
+        var path = new SKPath();
+        path.MoveTo(cx + (float)q[0].X, cy - (float)q[0].Y);
+        for (int i = 1; i < q.Count; i++)
+            path.LineTo(cx + (float)q[i].X, cy - (float)q[i].Y);
+        for (int i = q.Count - 2; i >= 0; i--)
+            path.LineTo(cx - (float)q[i].X, cy - (float)q[i].Y);
+        for (int i = 1; i < q.Count; i++)
+            path.LineTo(cx - (float)q[i].X, cy + (float)q[i].Y);
+        for (int i = q.Count - 2; i >= 1; i--)
+            path.LineTo(cx + (float)q[i].X, cy + (float)q[i].Y);
+        path.Close();
+        return path;
     }
 }
 

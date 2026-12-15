@@ -198,6 +198,8 @@ public class GlassPageControl : TemplatedControl
             _solidBg.IsVisible = !useGlass;
             _solidBg.CornerRadius = CornerRadius;
             _solidBg.Background = new SolidColorBrush(GlassPalette.SolidWell(dark));
+            _solidBg.BorderThickness = new Thickness(1.0);
+            _solidBg.BorderBrush = new SolidColorBrush(GlassPalette.SolidWellBorder(dark));
         }
     }
 

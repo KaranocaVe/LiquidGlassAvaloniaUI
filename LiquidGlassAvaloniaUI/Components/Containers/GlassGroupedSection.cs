@@ -227,13 +227,15 @@ public class GlassGroupedSection : TemplatedControl
 
         if (_contentClipHost is not null)
             _contentClipHost.Clip = _cachedClip;
-        if (_solidSurface is not null)
-            _solidSurface.Clip = _cachedClip;
     }
 
     private void UpdateHeaderFooter()
     {
         bool dark = GlassPalette.IsDark(this);
+        bool useGlass = SurfaceStyle == GlassSurfaceStyle.Glass;
+        var headerBrush = new SolidColorBrush(useGlass
+            ? GlassPalette.SectionHeaderOnGlass(dark)
+            : GlassPalette.SecondaryLabel(dark));
         var secondaryBrush = new SolidColorBrush(GlassPalette.SecondaryLabel(dark));
 
         if (_headerHost is not null)
@@ -241,19 +243,30 @@ public class GlassGroupedSection : TemplatedControl
             _headerHost.IsVisible = Header is not null;
             if (Header is string headerText)
             {
-                _headerHost.Content = new TextBlock
+                var tb = new TextBlock
                 {
                     Text = headerText.ToUpperInvariant(),
-                    FontSize = 12.0,
+                    FontSize = 11.5,
                     FontWeight = FontWeight.SemiBold,
-                    LetterSpacing = 0.4,
-                    Foreground = secondaryBrush,
+                    LetterSpacing = 0.6,
+                    Foreground = headerBrush,
                     TextWrapping = TextWrapping.Wrap
                 };
+                if (useGlass && dark)
+                {
+                    tb.Effect = new DropShadowEffect
+                    {
+                        BlurRadius = 6,
+                        OffsetX = 0,
+                        OffsetY = 1,
+                        Color = Color.FromArgb(130, 0, 0, 0)
+                    };
+                }
+                _headerHost.Content = tb;
             }
             else
             {
-                _headerHost.Foreground = secondaryBrush;
+                _headerHost.Foreground = headerBrush;
                 _headerHost.Content = Header;
             }
         }
@@ -293,6 +306,7 @@ public class GlassGroupedSection : TemplatedControl
             {
                 _glassSurface.CornerRadius = CornerRadius;
                 _glassSurface.CornerSmoothing = CornerSmoothing;
+                _glassSurface.IsOverlayPlatter = true;
             }
         }
 
@@ -306,10 +320,10 @@ public class GlassGroupedSection : TemplatedControl
                 _solidShadow.BoxShadow = new BoxShadows(new BoxShadow
                 {
                     OffsetX = 0,
-                    OffsetY = dark ? 4 : 2,
-                    Blur = dark ? 12 : 10,
+                    OffsetY = dark ? 6 : 3,
+                    Blur = dark ? 18 : 14,
                     Spread = 0,
-                    Color = dark ? Color.FromArgb(44, 0, 0, 0) : Color.FromArgb(10, 0, 0, 0)
+                    Color = dark ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(14, 0, 0, 0)
                 });
             }
         }
@@ -318,7 +332,12 @@ public class GlassGroupedSection : TemplatedControl
         {
             _solidSurface.IsVisible = !useGlass;
             if (!useGlass)
+            {
+                _solidSurface.CornerRadius = CornerRadius;
                 _solidSurface.Background = new SolidColorBrush(GlassPalette.SolidCard(dark));
+                _solidSurface.BorderThickness = new Thickness(1.0);
+                _solidSurface.BorderBrush = new SolidColorBrush(GlassPalette.SolidCardBorder(dark));
+            }
         }
     }
 

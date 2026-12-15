@@ -13,7 +13,8 @@ namespace LiquidGlassAvaloniaUI;
 internal static class GlassPalette
 {
     public static readonly Color AccentBlue = Color.FromRgb(0, 122, 255);
-    public static readonly Color AccentBlueDark = Color.FromRgb(10, 132, 255);
+    public static readonly Color AccentBlueDark = Color.FromRgb(18, 138, 255);
+    public static readonly Color AccentBlueForegroundDark = Color.FromRgb(104, 194, 255);
     public static readonly Color SystemGreen = Color.FromRgb(52, 199, 89);
     public static readonly Color SystemGreenDark = Color.FromRgb(48, 209, 88);
     public static readonly Color SystemRed = Color.FromRgb(255, 59, 48);
@@ -27,29 +28,45 @@ internal static class GlassPalette
         visual?.ActualThemeVariant == ThemeVariant.Dark;
 
     public static Color Accent(bool dark) => dark ? AccentBlueDark : AccentBlue;
+    public static Color AccentForeground(bool dark) => dark ? AccentBlueForegroundDark : AccentBlue;
     public static Color Green(bool dark) => dark ? SystemGreenDark : SystemGreen;
     public static Color Red(bool dark) => dark ? SystemRedDark : SystemRed;
     public static Color Orange(bool dark) => dark ? SystemOrangeDark : SystemOrange;
 
-    // Labels (Apple UIKit system label tokens)
+    // Labels (Apple UIKit system label tokens, tuned for high legibility on smoked glass & solid cards)
     public static Color Label(bool dark) =>
         dark ? Color.FromArgb(255, 255, 255, 255) : Color.FromArgb(255, 0, 0, 0);
 
     public static Color SecondaryLabel(bool dark) =>
-        dark ? Color.FromArgb(153, 235, 235, 245) : Color.FromArgb(153, 60, 60, 67);
+        dark ? Color.FromArgb(182, 235, 238, 248) : Color.FromArgb(166, 52, 54, 62);
 
     public static Color TertiaryLabel(bool dark) =>
-        dark ? Color.FromArgb(77, 235, 235, 245) : Color.FromArgb(77, 60, 60, 67);
+        dark ? Color.FromArgb(96, 235, 238, 248) : Color.FromArgb(90, 60, 60, 67);
 
-    // Solid surfaces (iOS 26/27 grouped card & well tokens)
+    public static Color SectionHeaderOnGlass(bool dark) =>
+        dark ? Color.FromArgb(232, 240, 245, 255) : Color.FromArgb(215, 24, 30, 42);
+
+    // Solid surfaces (iOS 26/27 grouped card & well tokens with crisp architectural hairlines)
     public static Color SolidCard(bool dark) =>
-        dark ? Color.FromRgb(28, 28, 30) : Colors.White;
+        dark ? Color.FromRgb(28, 28, 32) : Colors.White;
+
+    public static Color SolidCardBorder(bool dark) =>
+        dark ? Color.FromArgb(30, 255, 255, 255) : Color.FromArgb(18, 0, 0, 0);
 
     public static Color SolidElevated(bool dark) =>
-        dark ? Color.FromRgb(44, 44, 46) : Color.FromRgb(242, 242, 247);
+        dark ? Color.FromRgb(44, 44, 48) : Color.FromRgb(242, 242, 247);
 
     public static Color SolidWell(bool dark) =>
-        dark ? Color.FromArgb(61, 118, 118, 128) : Color.FromArgb(30, 118, 118, 128);
+        dark ? Color.FromArgb(74, 120, 122, 134) : Color.FromArgb(28, 118, 118, 128);
+
+    public static Color SolidWellBorder(bool dark) =>
+        dark ? Color.FromArgb(32, 255, 255, 255) : Color.FromArgb(20, 0, 0, 0);
+
+    public static Color RecessedGlassWell(bool dark) =>
+        dark ? Color.FromArgb(68, 8, 12, 22) : Color.FromArgb(118, 255, 255, 255);
+
+    public static Color RecessedGlassBorder(bool dark) =>
+        dark ? Color.FromArgb(44, 255, 255, 255) : Color.FromArgb(165, 255, 255, 255);
 
     public static Color AlertNeutralCapsule(bool dark) =>
         dark ? Color.FromArgb(72, 120, 120, 128) : Color.FromArgb(42, 118, 118, 128);
@@ -58,10 +75,10 @@ internal static class GlassPalette
         dark ? Color.FromArgb(100, 120, 120, 128) : Color.FromArgb(52, 118, 118, 128);
 
     public static Color SegmentedTrack(bool dark) =>
-        dark ? Color.FromArgb(61, 120, 120, 128) : Color.FromArgb(31, 118, 118, 128);
+        dark ? Color.FromArgb(74, 118, 122, 136) : Color.FromArgb(34, 118, 118, 128);
 
     public static Color SegmentedRestingPill(bool dark) =>
-        dark ? Color.FromArgb(72, 235, 235, 245) : Colors.White;
+        dark ? Color.FromArgb(94, 238, 242, 252) : Colors.White;
 
     public static Color SwitchInactiveTrack(bool dark) =>
         dark ? Color.FromArgb(88, 120, 120, 128) : Color.FromArgb(88, 120, 120, 128);
@@ -97,6 +114,18 @@ internal static class GlassPalette
     {
         double lum = (0.2126 * background.R + 0.7152 * background.G + 0.0722 * background.B) / 255.0;
         return lum > 0.55 ? Color.FromRgb(18, 22, 30) : Colors.White;
+    }
+
+    public static Color TintedForeground(Color tint, bool dark)
+    {
+        if (!dark)
+            return Color.FromRgb(tint.R, tint.G, tint.B);
+
+        // Lift tinted accent 46% toward crisp white in Dark Mode so tinted glass pills read with luminous clarity.
+        byte r = (byte)Math.Clamp(Math.Round(tint.R + (255 - tint.R) * 0.46), 0, 255);
+        byte g = (byte)Math.Clamp(Math.Round(tint.G + (255 - tint.G) * 0.46), 0, 255);
+        byte b = (byte)Math.Clamp(Math.Round(tint.B + (255 - tint.B) * 0.46), 0, 255);
+        return Color.FromRgb(r, g, b);
     }
 
     public static Color WithAlpha(Color color, byte alpha) =>

@@ -259,7 +259,7 @@ float3 applySaturation(float3 color, float sat) {
 float3 applyGlassColorBracketed(float3 baseRgb, float4 glassColor) {
     if (glassColor.a <= 0.001) return baseRgb;
     float luma = clamp(dot(baseRgb, LUMA_WEIGHTS), 0.0, 1.0);
-    float3 darkTint = glassColor.rgb * 0.45;
+    float3 darkTint = glassColor.rgb * 0.72;
     float3 brightTint = mix(glassColor.rgb, float3(1.0), 0.35);
     float3 bracketed = mix(darkTint, brightTint, luma);
     return mix(baseRgb, bracketed, glassColor.a);
@@ -464,37 +464,41 @@ half4 main(float2 fragCoord) {
             float r2 = rimTouchDot * rimTouchDot;
             float tSpec = r2 * r2 * r2 * distFactor;
             float edgeFactor = 1.0 - smoothstep(0.0, 0.65, normalizedHeight);
-            float tRaw = tSpec * u_touchIntensity * max(u_rimConfig.y * 0.35, 0.25) * 2.5;
+            float tRaw = tSpec * u_touchIntensity * max(u_rimConfig.y * 0.45, 0.30) * 2.5;
             float tBright = (tRaw / (1.0 + tRaw)) * edgeFactor;
             finalRgb = mix(finalRgb, getHighlightColor(refractRgb), tBright);
         }
     }
 
-    // iOS 27 vertical cos^3 specular rim lobes (bright silvery top/bottom arcs).
-    if (u_rimConfig.y > 0.001 && rimPt < 10.0) {
+    // Apple Liquid Glass diagonal specular rim + soft Fresnel bevel sheen:
+    // Combines crisp directional key/counter-key corner arcs (along u_lightDir) with
+    // a continuous translucent glass lip so surfaces read as sculpted crystal over any backdrop.
+    if (u_rimConfig.y > 0.001 && rimPt < 14.0) {
         float lit = max(litness, 0.0);
         float opp = max(-litness, 0.0);
         float rimLight;
         if (isClearGlass) {
-            float clearLobe = lit * lit * lit + opp * opp * opp;
-            float clearLip = 0.33 * exp(-rimPt / 0.8) * (1.0 - smoothstep(0.75, 1.08, rimPt));
-            float clearTail = 0.13 * exp(-rimPt / 2.0);
-            rimLight = u_rimConfig.y * clearLobe * (clearLip + clearTail) * (1.0 - bodyHairline);
+            float clearLobe = 0.24 + 0.95 * (lit * lit) + 0.65 * (opp * opp);
+            float clearLip = 0.46 * exp(-rimPt / 1.15);
+            float clearTail = 0.14 * exp(-rimPt / 3.2);
+            rimLight = u_rimConfig.y * clearLobe * (clearLip + clearTail);
         } else {
-            float lobe = 1.0 * lit * lit * lit + 0.85 * opp * opp * opp;
-            float insetPt = max(0.0, rimPt - 0.75);
-            float core = exp(-insetPt / 0.5);
-            float tail = exp(-insetPt / 2.6667);
+            // Smooth top-left key highlight + bottom-right counter-glint + subtle continuous glass rim
+            float diagLobe = 0.22 + 0.92 * pow(lit, 2.2) + 0.58 * pow(opp, 2.4);
+            float insetPt = max(0.0, rimPt - 0.35);
+            float lipCore = exp(-insetPt / 1.05);
+            float bevelTail = exp(-insetPt / 3.8);
             float bodyLuma = clamp(dot(finalRgb, LUMA_WEIGHTS), 0.0, 1.0);
-            float ease = pow(max(1.0 - bodyLuma, 0.0), 0.3);
-            rimLight = u_rimConfig.y * lobe * ease * (0.175 * core + 0.035 * tail) * (1.0 - hairline);
+            float ease = mix(1.0, 0.52, pow(bodyLuma, 0.85));
+            rimLight = u_rimConfig.y * diagLobe * ease * (0.42 * lipCore + 0.085 * bevelTail);
         }
         finalRgb = clamp(finalRgb + float3(rimLight), 0.0, 1.0);
     }
 
-    // iOS 27 half-point directional linear-burn hairline (strongest on sides, dissolves into top/bottom lobes).
+    // Subtle outer contact definition (whisper-soft, never a heavy dark wireframe border).
     if (hairline > 0.001 && u_rimConfig.x > 0.001) {
-        float shade = u_rimConfig.x * 0.314 * mix(u_rimConfig.z, 1.0, clearAcross);
+        float shadowSide = clamp(1.0 - max(litness, 0.0), 0.0, 1.0);
+        float shade = u_rimConfig.x * 0.14 * mix(u_rimConfig.z, 1.0, clearAcross * shadowSide);
         finalRgb = max(finalRgb - float3(shade * hairline), 0.0);
     }
 

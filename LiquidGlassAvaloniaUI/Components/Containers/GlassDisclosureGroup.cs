@@ -382,8 +382,6 @@ public class GlassDisclosureGroup : ContentControl
 
         if (_contentClipHost is not null)
             _contentClipHost.Clip = _cachedClip;
-        if (_solidSurface is not null)
-            _solidSurface.Clip = _cachedClip;
     }
 
     private void UpdateHeaderOverlay()
@@ -420,6 +418,7 @@ public class GlassDisclosureGroup : ContentControl
             {
                 _glassSurface.CornerRadius = radius;
                 _glassSurface.CornerSmoothing = 1.0;
+                _glassSurface.IsOverlayPlatter = true;
             }
         }
 
@@ -433,10 +432,10 @@ public class GlassDisclosureGroup : ContentControl
                 _solidShadow.BoxShadow = new BoxShadows(new BoxShadow
                 {
                     OffsetX = 0,
-                    OffsetY = dark ? 4 : 2,
-                    Blur = dark ? 12 : 10,
+                    OffsetY = dark ? 6 : 3,
+                    Blur = dark ? 18 : 14,
                     Spread = 0,
-                    Color = dark ? Color.FromArgb(44, 0, 0, 0) : Color.FromArgb(10, 0, 0, 0)
+                    Color = dark ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(14, 0, 0, 0)
                 });
             }
         }
@@ -445,7 +444,12 @@ public class GlassDisclosureGroup : ContentControl
         {
             _solidSurface.IsVisible = useSolid;
             if (useSolid)
+            {
+                _solidSurface.CornerRadius = radius;
                 _solidSurface.Background = new SolidColorBrush(GlassPalette.SolidCard(dark));
+                _solidSurface.BorderThickness = new Thickness(1.0);
+                _solidSurface.BorderBrush = new SolidColorBrush(GlassPalette.SolidCardBorder(dark));
+            }
         }
 
         UpdateHeaderOverlay();

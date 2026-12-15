@@ -61,7 +61,7 @@ public class GlassListTile : TemplatedControl
         TemplateProperty.OverrideDefaultValue<GlassListTile>(CreateDefaultTemplate());
     }
 
-    private LiquidGlassSurface? _glassSurface;
+    private GlassChromeSurface? _glassSurface;
     private Border? _solidBg;
     private Border? _stateOverlay;
     private ContentPresenter? _leadingPresenter;
@@ -161,7 +161,7 @@ public class GlassListTile : TemplatedControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _glassSurface = e.NameScope.Find<LiquidGlassSurface>("PART_GlassSurface");
+        _glassSurface = e.NameScope.Find<GlassChromeSurface>("PART_GlassSurface");
         _solidBg = e.NameScope.Find<Border>("PART_SolidBackground");
         _stateOverlay = e.NameScope.Find<Border>("PART_StateOverlay");
         _leadingPresenter = e.NameScope.Find<ContentPresenter>("PART_LeadingPresenter");
@@ -339,10 +339,7 @@ public class GlassListTile : TemplatedControl
             {
                 _glassSurface.CornerRadius = radius;
                 _glassSurface.CornerSmoothing = 1.0;
-                GlassPalette.ApplyChromeTheme(_glassSurface, dark, isOverlay: false);
-                _glassSurface.ShadowIntensity = dark ? 0.18 : 0.10;
-                _glassSurface.ShadowExpand = 14.0;
-                _glassSurface.ShadowOffset = new Vector(0, 4.0);
+                _glassSurface.IsOverlayPlatter = true;
             }
         }
 
@@ -413,7 +410,7 @@ public class GlassListTile : TemplatedControl
     private static IControlTemplate CreateDefaultTemplate() =>
         new FuncControlTemplate<GlassListTile>((parent, scope) =>
         {
-            var glass = new LiquidGlassSurface
+            var glass = new GlassChromeSurface
             {
                 Name = "PART_GlassSurface",
                 IsHitTestVisible = false,

@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace LiquidGlassAvaloniaUI;
 
@@ -318,6 +319,20 @@ public class GlassSearchBar : TemplatedControl
             _clearButton.IsVisible = IsEnabled && !string.IsNullOrEmpty(Text);
     }
 
+    private bool IsNestedInGlassContainer()
+    {
+        for (Visual? p = this.GetVisualParent(); p is not null; p = p.GetVisualParent())
+        {
+            if (p is GlassGroupedSection gs)
+                return gs.SurfaceStyle == GlassSurfaceStyle.Glass;
+            if (p is GlassCard gc)
+                return gc.SurfaceStyle == GlassSurfaceStyle.Glass;
+            if (p is GlassSheet sh)
+                return sh.SurfaceStyle == GlassSurfaceStyle.Glass;
+        }
+        return false;
+    }
+
     private void UpdateVisualAppearance()
     {
         bool dark = GlassPalette.IsDark(this);
@@ -325,12 +340,14 @@ public class GlassSearchBar : TemplatedControl
         bool focused = IsKeyboardFocusWithin || (_textBox?.IsFocused ?? false);
         var surfaceStyle = ResolveEffectiveSurfaceStyle();
         Color accent = AccentColor ?? GlassPalette.Accent(dark);
-        bool useGlass = surfaceStyle == GlassSurfaceStyle.Glass;
+        bool wantsGlass = surfaceStyle == GlassSurfaceStyle.Glass;
+        bool nestedGlassWell = wantsGlass && SurfaceStyle is null && IsNestedInGlassContainer();
+        bool useGlassChrome = wantsGlass && !nestedGlassWell;
 
         if (_glassSurface is not null)
         {
-            _glassSurface.IsVisible = useGlass;
-            if (useGlass)
+            _glassSurface.IsVisible = useGlassChrome;
+            if (useGlassChrome)
             {
                 _glassSurface.CornerRadius = CornerRadius;
                 _glassSurface.CornerSmoothing = 1.0;
@@ -340,10 +357,18 @@ public class GlassSearchBar : TemplatedControl
 
         if (_solidBg is not null)
         {
-            _solidBg.IsVisible = !useGlass;
+            _solidBg.IsVisible = !useGlassChrome;
             _solidBg.CornerRadius = CornerRadius;
-            if (!useGlass)
-                _solidBg.Background = new SolidColorBrush(GlassPalette.SolidWell(dark));
+            if (!useGlassChrome)
+            {
+                _solidBg.Background = new SolidColorBrush(nestedGlassWell
+                    ? GlassPalette.RecessedGlassWell(dark)
+                    : GlassPalette.SolidWell(dark));
+                _solidBg.BorderThickness = new Thickness(1.0);
+                _solidBg.BorderBrush = new SolidColorBrush(nestedGlassWell
+                    ? GlassPalette.RecessedGlassBorder(dark)
+                    : GlassPalette.SolidWellBorder(dark));
+            }
         }
 
         if (_focusBorder is not null)
@@ -352,12 +377,21 @@ public class GlassSearchBar : TemplatedControl
             if (focused && enabled)
             {
                 _focusBorder.BorderThickness = new Thickness(1.5);
-                _focusBorder.BorderBrush = new SolidColorBrush(GlassPalette.WithAlpha(accent, 204));
+                _focusBorder.BorderBrush = new SolidColorBrush(GlassPalette.WithAlpha(accent, 224));
+                _focusBorder.BoxShadow = new BoxShadows(new BoxShadow
+                {
+                    OffsetX = 0,
+                    OffsetY = 0,
+                    Blur = 8,
+                    Spread = 0,
+                    Color = GlassPalette.WithAlpha(accent, 72)
+                });
             }
             else
             {
                 _focusBorder.BorderThickness = new Thickness(0);
                 _focusBorder.BorderBrush = Brushes.Transparent;
+                _focusBorder.BoxShadow = default;
             }
         }
 

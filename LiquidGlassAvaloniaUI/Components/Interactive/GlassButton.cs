@@ -242,7 +242,7 @@ public class GlassButton : Button
                         _glassSurface.IsProminent = false;
                         _glassSurface.IsClearGlass = false;
                         _glassSurface.GlassTint = TintColor
-                            ?? GlassPalette.WithAlpha(accent, (byte)(enabled ? 110 : 52));
+                            ?? GlassPalette.WithAlpha(accent, (byte)(enabled ? (dark ? 132 : 92) : 52));
                         break;
 
                     case GlassButtonStyle.Clear:
@@ -270,11 +270,20 @@ public class GlassButton : Button
                 Color fill = style switch
                 {
                     GlassButtonStyle.Prominent => enabled ? prominentColor : GlassPalette.SolidWell(dark),
-                    GlassButtonStyle.Tinted => TintColor ?? GlassPalette.WithAlpha(accent, (byte)(enabled ? 48 : 24)),
-                    GlassButtonStyle.Clear => dark ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(14, 0, 0, 0),
+                    GlassButtonStyle.Tinted => TintColor ?? GlassPalette.WithAlpha(accent, (byte)(enabled ? (dark ? 66 : 42) : 24)),
+                    GlassButtonStyle.Clear => dark ? Color.FromArgb(20, 255, 255, 255) : Color.FromArgb(12, 0, 0, 0),
                     _ => GlassPalette.SolidWell(dark)
                 };
+                Color border = style switch
+                {
+                    GlassButtonStyle.Prominent => enabled ? Color.FromArgb(44, 255, 255, 255) : GlassPalette.SolidWellBorder(dark),
+                    GlassButtonStyle.Tinted => GlassPalette.WithAlpha(accent, (byte)(enabled ? (dark ? 115 : 85) : 40)),
+                    GlassButtonStyle.Clear => GlassPalette.SolidWellBorder(dark),
+                    _ => GlassPalette.SolidWellBorder(dark)
+                };
                 _solidBg.Background = new SolidColorBrush(fill);
+                _solidBg.BorderThickness = new Thickness(1.0);
+                _solidBg.BorderBrush = new SolidColorBrush(border);
             }
         }
 
@@ -310,11 +319,8 @@ public class GlassButton : Button
             _presenter.Opacity = enabled ? 1.0 : 0.48;
             if (!IsSet(ForegroundProperty))
             {
-                Color tintedFg = dark
-                    ? Colors.White
-                    : (TintColor.HasValue
-                        ? Color.FromRgb(TintColor.Value.R, TintColor.Value.G, TintColor.Value.B)
-                        : accent);
+                Color tintBase = TintColor ?? accent;
+                Color tintedFg = GlassPalette.TintedForeground(tintBase, dark);
                 Color fg = style switch
                 {
                     GlassButtonStyle.Prominent when enabled => GlassPalette.ContrastForeground(prominentColor),

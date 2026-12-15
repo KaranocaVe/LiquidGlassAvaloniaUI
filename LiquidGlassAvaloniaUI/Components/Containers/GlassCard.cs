@@ -165,8 +165,6 @@ public class GlassCard : ContentControl
 
         if (_contentClipHost is not null)
             _contentClipHost.Clip = _cachedClip;
-        if (_solidSurface is not null)
-            _solidSurface.Clip = _cachedClip;
     }
 
     private void UpdateVisualAppearance()
@@ -182,7 +180,7 @@ public class GlassCard : ContentControl
                 _glassSurface.CornerRadius = CornerRadius;
                 _glassSurface.CornerSmoothing = CornerSmoothing;
                 _glassSurface.IsClearGlass = Preset == LiquidGlassPreset.Clear || Preset == LiquidGlassPreset.Lens;
-                _glassSurface.IsOverlayPlatter = Preset == LiquidGlassPreset.Frosted;
+                _glassSurface.IsOverlayPlatter = Preset == LiquidGlassPreset.Frosted || Preset == LiquidGlassPreset.Regular;
                 _glassSurface.GlassTint = Tint ?? (Preset == LiquidGlassPreset.Dark && !dark
                     ? Color.FromArgb(0x9A, 0x1C, 0x1E, 0x24)
                     : null);
@@ -199,10 +197,10 @@ public class GlassCard : ContentControl
                 _solidShadow.BoxShadow = new BoxShadows(new BoxShadow
                 {
                     OffsetX = 0,
-                    OffsetY = dark ? 4 : 2,
-                    Blur = dark ? 14 : 12,
+                    OffsetY = dark ? 6 : 3,
+                    Blur = dark ? 18 : 14,
                     Spread = 0,
-                    Color = dark ? Color.FromArgb(48, 0, 0, 0) : Color.FromArgb(10, 0, 0, 0)
+                    Color = dark ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(14, 0, 0, 0)
                 });
             }
         }
@@ -211,7 +209,12 @@ public class GlassCard : ContentControl
         {
             _solidSurface.IsVisible = !useGlass;
             if (!useGlass)
+            {
+                _solidSurface.CornerRadius = CornerRadius;
                 _solidSurface.Background = new SolidColorBrush(GlassPalette.SolidCard(dark));
+                _solidSurface.BorderThickness = new Thickness(1.0);
+                _solidSurface.BorderBrush = new SolidColorBrush(GlassPalette.SolidCardBorder(dark));
+            }
         }
     }
 

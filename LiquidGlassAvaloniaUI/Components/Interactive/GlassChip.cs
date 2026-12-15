@@ -260,6 +260,10 @@ public class GlassChip : TemplatedControl
             _solidBg.IsVisible = !useGlass;
             _solidBg.CornerRadius = CornerRadius;
             _solidBg.Background = new SolidColorBrush(selected ? accent : GlassPalette.SolidWell(dark));
+            _solidBg.BorderThickness = new Thickness(1.0);
+            _solidBg.BorderBrush = new SolidColorBrush(selected
+                ? Color.FromArgb(44, 255, 255, 255)
+                : GlassPalette.SolidWellBorder(dark));
         }
 
         Color fgColor = selected ? GlassPalette.ContrastForeground(accent) : GlassPalette.Label(dark);

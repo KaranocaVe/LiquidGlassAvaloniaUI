@@ -316,6 +316,7 @@ public class GlassTabBar : TemplatedControl
         _isAttached = true;
         ActualThemeVariantChanged += OnThemeVariantChanged;
         UpdateBarStructureAndTheme();
+        UpdateSlotStyles();
         SyncIndicatorLayout(snapX: !_hasPositionedIndicator);
     }
 
@@ -679,7 +680,7 @@ public class GlassTabBar : TemplatedControl
             icon = label.Substring(0, 1);
 
         bool dark = GlassPalette.IsDark(this);
-        Color accent = AccentColor ?? GlassPalette.Accent(dark);
+        Color accent = AccentColor ?? GlassPalette.AccentForeground(dark);
         _minimizedIconPresenter.Foreground = new SolidColorBrush(accent);
         _minimizedIconPresenter.Content = icon;
     }
@@ -687,7 +688,7 @@ public class GlassTabBar : TemplatedControl
     private void UpdateSlotStyles()
     {
         bool dark = GlassPalette.IsDark(this);
-        Color accent = AccentColor ?? GlassPalette.Accent(dark);
+        Color accent = AccentColor ?? GlassPalette.AccentForeground(dark);
         Color inactiveColor = GlassPalette.Label(dark);
         Color badgeRed = GlassPalette.Red(dark);
 
@@ -779,8 +780,11 @@ public class GlassTabBar : TemplatedControl
         if (_restingPill is not null)
         {
             _restingPill.Background = new SolidColorBrush(
-                dark ? Color.FromArgb(46, 255, 255, 255) : Color.FromArgb(20, 0, 0, 0));
-            _restingPill.BorderThickness = new Thickness(0);
+                dark ? Color.FromArgb(34, 255, 255, 255) : Color.FromArgb(22, 0, 0, 0));
+            _restingPill.BorderThickness = new Thickness(dark ? 0.75 : 0.0);
+            _restingPill.BorderBrush = dark
+                ? new SolidColorBrush(Color.FromArgb(38, 255, 255, 255))
+                : Brushes.Transparent;
         }
 
         UpdateMinimizedIcon();
@@ -954,15 +958,15 @@ public class GlassTabBar : TemplatedControl
                 Action<SKCanvas, float, float>? warpDraw = null;
                 if (canWarp)
                 {
-                    Color accent = AccentColor ?? GlassPalette.Accent(dark);
+                    Color accent = AccentColor ?? GlassPalette.AccentForeground(dark);
                     SKColor skAccent = GlassSkiaText.ToSkColor(accent);
                     SKColor skBadge = GlassSkiaText.ToSkColor(GlassPalette.Red(dark));
                     bool compact = IsCompact;
                     float mag = 1.0f + 0.16f * (float)effLift;
                     double restPillFade = Math.Clamp(1.0 - effLift * 3.0, 0.0, 1.0);
                     SKColor restPillCol = dark
-                        ? new SKColor(255, 255, 255, (byte)(46 * restPillFade))
-                        : new SKColor(0, 0, 0, (byte)(20 * restPillFade));
+                        ? new SKColor(255, 255, 255, (byte)(34 * restPillFade))
+                        : new SKColor(0, 0, 0, (byte)(22 * restPillFade));
 
                     // Snapshot immutable per-slot descriptors for thread-safe draw operation capture.
                     var snapshots = new (GlassIconKind? IconKind, string? IconText, string? Label, int Badge, bool Enabled, float Cx, float Cy)[Items.Count];

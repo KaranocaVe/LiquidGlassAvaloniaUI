@@ -451,12 +451,14 @@ public class GlassSwitch : TemplatedControl
                 Height = RestThumbH,
                 CornerRadius = new CornerRadius(RestThumbH * 0.5),
                 Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)),
+                BorderThickness = new Thickness(0.5),
                 BoxShadow = new BoxShadows(new BoxShadow
                 {
                     OffsetX = 0,
                     OffsetY = 2,
-                    Blur = 8,
-                    Color = Color.FromArgb(38, 0, 0, 0)
+                    Blur = 6,
+                    Color = Color.FromArgb(56, 0, 0, 0)
                 }),
                 IsHitTestVisible = false
             }.RegisterInNameScope(scope);

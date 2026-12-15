@@ -171,6 +171,7 @@ public class GlassSegmentedControl : TemplatedControl
     {
         base.OnAttachedToVisualTree(e);
         ActualThemeVariantChanged += OnThemeChanged;
+        UpdateLabelStyles();
         UpdateVisuals();
     }
 
@@ -227,8 +228,11 @@ public class GlassSegmentedControl : TemplatedControl
                  || change.Property == GlassTheme.SurfaceStyleProperty
                  || change.Property == IsEnabledProperty)
         {
-            UpdateLabelStyles();
-            UpdateVisuals();
+            if (VisualRoot is not null)
+            {
+                UpdateLabelStyles();
+                UpdateVisuals();
+            }
         }
     }
 
@@ -539,6 +543,8 @@ public class GlassSegmentedControl : TemplatedControl
         {
             _trackBg.Background = new SolidColorBrush(GlassPalette.SegmentedTrack(dark));
             _trackBg.CornerRadius = CornerRadius;
+            _trackBg.BorderThickness = new Thickness(1.0);
+            _trackBg.BorderBrush = new SolidColorBrush(GlassPalette.SolidWellBorder(dark));
         }
 
         double innerW = Math.Max(1.0, totalW - TrackPad * 2.0);
@@ -563,14 +569,24 @@ public class GlassSegmentedControl : TemplatedControl
             _restingPill.Height = pillH;
             _restingPill.CornerRadius = new CornerRadius(pillH * 0.5);
             _restingPill.Background = new SolidColorBrush(GlassPalette.SegmentedRestingPill(dark));
+            _restingPill.BorderThickness = new Thickness(dark ? 0.75 : 0.5);
+            _restingPill.BorderBrush = new SolidColorBrush(dark
+                ? Color.FromArgb(46, 255, 255, 255)
+                : Color.FromArgb(16, 0, 0, 0));
             _restingPill.BoxShadow = dark
-                ? default
+                ? new BoxShadows(new BoxShadow
+                {
+                    OffsetX = 0,
+                    OffsetY = 1,
+                    Blur = 4,
+                    Color = Color.FromArgb(44, 0, 0, 0)
+                })
                 : new BoxShadows(new BoxShadow
                 {
                     OffsetX = 0,
                     OffsetY = 1.5,
-                    Blur = 5,
-                    Color = Color.FromArgb(24, 0, 0, 0)
+                    Blur = 6,
+                    Color = Color.FromArgb(32, 0, 0, 0)
                 });
             Canvas.SetLeft(_restingPill, centerX - segW * 0.5);
             Canvas.SetTop(_restingPill, centerY - pillH * 0.5);

@@ -30,7 +30,7 @@
     <Grid>
         <!-- Full-bleed studio backdrop (wallpapers & calibrated optical test scenes) -->
         <views:StudioBackdropControl Backdrop="{Binding ActiveBackdrop}"
-                                     ShowTypography="{Binding ShowTypography}" />
+                                     ShowTypography="{Binding ShowBackdropTypography}" />
 
         <!-- ==================== TAB 1: INTERACTIVE STUDIO PLAYGROUND ==================== -->
         <Grid IsVisible="{Binding IsStudioTab}">
@@ -332,185 +332,275 @@
 
         <!-- ==================== TAB 2: INTERACTIVE iOS 26/27 COMPONENTS GALLERY ==================== -->
         <Grid IsVisible="{Binding IsComponentsTab}">
-            <!-- Soft frosted tint veil in Light Mode so iOS light headers stay crisp over rich wallpapers -->
-            <Border Background="#C8F2F2F7"
-                    IsVisible="{Binding ComponentsLightMode}"
+            <!-- Calibrated atmospheric backdrop veils for each of the 4 theme × surface combinations -->
+            <Border Background="#28060A14"
+                    IsVisible="{Binding ComponentsIsDarkGlass}"
                     IsHitTestVisible="False" />
+            <Border Background="#B4080B12"
+                    IsVisible="{Binding ComponentsIsDarkSolid}"
+                    IsHitTestVisible="False" />
+            <Border Background="#1EF6F8FF"
+                    IsVisible="{Binding ComponentsIsLightGlass}"
+                    IsHitTestVisible="False" />
+            <Border Background="#DCF2F2F7"
+                    IsVisible="{Binding ComponentsIsLightSolid}"
+                    IsHitTestVisible="False" />
+
             <ThemeVariantScope RequestedThemeVariant="{Binding ComponentsThemeVariant}">
                 <glass:GlassScaffold ExtendBodyBehindBars="True"
-                                     BottomBarMargin="18,0,22,16">
-                    <!-- Main scrollable 2-column gallery of all 29 Liquid Glass components -->
+                                     BottomBarMargin="18,0,18,16">
+                    <!-- Main scrollable responsive gallery of all 29 Liquid Glass components -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
-                                  Padding="24,78,24,104">
-                        <Grid MaxWidth="1120"
-                              ColumnDefinitions="*,22,*"
-                              HorizontalAlignment="Center">
+                                  Padding="24,74,24,104">
+                        <StackPanel MaxWidth="1060"
+                                    HorizontalAlignment="Center"
+                                    Spacing="16">
 
-                            <!-- Left column: Lifted-Lens Interactive Controls -->
-                            <StackPanel Grid.Column="0" Spacing="16">
-                                <!-- Controls Card (Switches, Sliders, Segmented) -->
-                                <glass:GlassGroupedSection Header="LIFTED-LENS CONTROLS (HOLD OR DRAG TO LIFT CRYSTAL LENS)"
-                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
-                                    <Border Padding="14,12">
-                                        <glass:GlassSegmentedControl SelectedIndex="{Binding SelectedSegment}">
-                                            <glass:GlassSegmentItem Label="Day" />
-                                            <glass:GlassSegmentItem Label="Week" />
-                                            <glass:GlassSegmentItem Label="Month" />
-                                        </glass:GlassSegmentedControl>
-                                    </Border>
+                            <!-- Gallery Header & Unified Liquid Glass Appearance Strip -->
+                            <Grid x:Name="ComponentsHeaderGrid"
+                                  ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto"
+                                  ColumnSpacing="16">
+                                <StackPanel x:Name="ComponentsHeaderTitle"
+                                            Grid.Column="0"
+                                            Grid.Row="0"
+                                            VerticalAlignment="Center"
+                                            Spacing="2">
+                                    <TextBlock Text="Component Library"
+                                               FontSize="22"
+                                               FontWeight="Bold" />
+                                    <TextBlock Text="29 iOS 26/27 adaptive controls · Hold switches, sliders &amp; tabs to lift crystal lenses"
+                                               FontSize="12.5"
+                                               Opacity="0.78"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
 
-                                    <glass:GlassListTile Title="Notifications"
-                                                         Subtitle="Hold or drag switch to refract track">
-                                        <glass:GlassListTile.Trailing>
-                                            <glass:GlassSwitch IsChecked="{Binding NotificationsEnabled}" />
-                                        </glass:GlassListTile.Trailing>
-                                    </glass:GlassListTile>
-
-                                    <glass:GlassListTile Title="Low Power Mode"
-                                                         Subtitle="0 active shaders while resting">
-                                        <glass:GlassListTile.Trailing>
-                                            <glass:GlassSwitch IsChecked="{Binding LowPowerEnabled}" />
-                                        </glass:GlassListTile.Trailing>
-                                    </glass:GlassListTile>
-
-                                    <StackPanel Margin="16,10,16,4" Spacing="2">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="Continuous Slider" FontSize="14" FontWeight="Medium" />
-                                            <TextBlock Grid.Column="1" Text="{Binding ContinuousSliderLabel}" FontSize="13" Opacity="0.7" />
-                                        </Grid>
-                                        <glass:GlassSlider Value="{Binding ContinuousSlider}" />
-                                    </StackPanel>
-
-                                    <StackPanel Margin="16,6,16,10" Spacing="2">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="Stepped Slider (25%)" FontSize="14" FontWeight="Medium" />
-                                            <TextBlock Grid.Column="1" Text="{Binding SteppedSliderLabel}" FontSize="13" Opacity="0.7" />
-                                        </Grid>
-                                        <glass:GlassSlider Value="{Binding SteppedSlider}" Divisions="4" />
-                                    </StackPanel>
-                                </glass:GlassGroupedSection>
-
-                                <!-- Buttons, Toggles, Stepper, Chips, Badges, PageControl -->
-                                <glass:GlassGroupedSection Header="BUTTONS, CHIPS, BADGES &amp; STEPPER"
-                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
-                                    <WrapPanel Margin="14,12" ItemSpacing="10" LineSpacing="10">
-                                        <glass:GlassButton Content="Regular" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" />
-                                        <glass:GlassButton Content="Prominent" SurfaceStyle="Glass" ButtonStyle="Prominent" MinHeight="40" />
-                                        <glass:GlassButton Content="Tinted" SurfaceStyle="Glass" ButtonStyle="Tinted" MinHeight="40" />
-                                        <glass:GlassButton Content="Clear" SurfaceStyle="Glass" ButtonStyle="Clear" MinHeight="40" />
-                                        <glass:GlassToggleButton Content="Toggle" SurfaceStyle="Glass" IsChecked="True" MinHeight="40" />
-                                        <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
-                                            <glass:GlassSymbol Kind="Heart" IconSize="17" />
-                                        </glass:GlassIconButton>
-                                    </WrapPanel>
-
-                                    <StackPanel Orientation="Horizontal"
-                                                Margin="14,10"
-                                                Spacing="10"
-                                                VerticalAlignment="Center">
-                                        <glass:GlassStepper Value="{Binding StepperValue}" Minimum="0" Maximum="20" />
-                                        <TextBlock Text="{Binding StepperValue, StringFormat='Value: {0:0}'}"
-                                                   FontSize="13"
-                                                   VerticalAlignment="Center"
-                                                   Opacity="0.8" />
-                                        <glass:GlassPageControl PageCount="5" CurrentPage="{Binding CurrentPage}" />
-                                    </StackPanel>
-
-                                    <WrapPanel Margin="14,10" ItemSpacing="8" LineSpacing="8">
-                                        <glass:GlassChip Label="G² Optics" SurfaceStyle="Glass" IsSelected="True" />
-                                        <glass:GlassChip Label="Metal GPU" SurfaceStyle="Glass" IsDeletable="True" />
-                                        <glass:GlassChip Label="Zero-Copy" SurfaceStyle="Glass" />
-                                        <glass:GlassBadge Count="9">
-                                            <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
-                                                <glass:GlassSymbol Kind="Mail" IconSize="18" />
-                                            </glass:GlassIconButton>
-                                        </glass:GlassBadge>
-                                        <glass:GlassBadge IsDot="True">
-                                            <glass:GlassIconButton SurfaceStyle="Glass" Size="40">
-                                                <glass:GlassSymbol Kind="Bell" IconSize="18" />
-                                            </glass:GlassIconButton>
-                                        </glass:GlassBadge>
-                                    </WrapPanel>
-                                </glass:GlassGroupedSection>
-                            </StackPanel>
-
-                            <!-- Right column: Inputs, Containers, Progress & Live Overlay Triggers -->
-                            <StackPanel Grid.Column="2" Spacing="16">
-                                <!-- Inputs -->
-                                <glass:GlassGroupedSection Header="INPUTS &amp; SEARCH"
-                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
-                                    <StackPanel Margin="14,12" Spacing="10">
-                                        <glass:GlassSearchBar Watermark="Search Liquid Glass components..." />
-                                        <glass:GlassTextField Watermark="Display Name" Text="Avalonia Liquid Glass" ShowClearButton="True" />
-                                        <glass:GlassPasswordField Watermark="API Secret" Text="ios26-optics" />
-                                    </StackPanel>
-                                </glass:GlassGroupedSection>
-
-                                <!-- Disclosure & Progress -->
-                                <glass:GlassGroupedSection Header="DISCLOSURE &amp; FEEDBACK"
-                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
-                                    <glass:GlassDisclosureGroup Header="Optical Engine Details"
-                                                                Subtitle="Tap to expand / collapse"
-                                                                IsExpanded="True">
-                                        <StackPanel Margin="16,6,16,14" Spacing="10">
-                                            <TextBlock Text="All 29 components inherit Light/Dark and Glass/Solid styles automatically while lifted touch lenses keep full Snell refraction."
-                                                       FontSize="13"
-                                                       Opacity="0.8"
-                                                       TextWrapping="Wrap" />
-                                            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                                                <glass:GlassProgressIndicator Variant="Circular" Value="{Binding ContinuousSlider}" Width="24" Height="24" />
-                                                <glass:GlassProgressIndicator Variant="Linear" Value="{Binding ContinuousSlider}" Width="220" />
-                                                <glass:GlassProgressIndicator Variant="Circular" Value="{Binding SteppedSlider}" Width="22" Height="22" />
-                                            </StackPanel>
+                                <glass:GlassButtonGroup x:Name="ComponentsAppearanceBar"
+                                                        Grid.Column="1"
+                                                        Grid.Row="0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        SurfaceStyle="Glass">
+                                    <glass:GlassToggleButton IsChecked="{Binding ComponentsLightMode}"
+                                                             Padding="12,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <glass:GlassSymbol Kind="Sun" IconSize="14" VerticalAlignment="Center" />
+                                            <TextBlock Text="Light" FontSize="13" VerticalAlignment="Center" />
                                         </StackPanel>
-                                    </glass:GlassDisclosureGroup>
-                                </glass:GlassGroupedSection>
+                                    </glass:GlassToggleButton>
+                                    <glass:GlassToggleButton Content="Solid"
+                                                             FontSize="13"
+                                                             Padding="12,0"
+                                                             IsChecked="{Binding ComponentsSolidCards}" />
+                                    <glass:GlassButton Click="OnCycleBackdropClick"
+                                                       Padding="12,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <glass:GlassSymbol Kind="Sparkles" IconSize="13" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding ActiveBackdropLabel}" FontSize="13" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </glass:GlassButton>
+                                    <glass:GlassToggleButton Content="Compact"
+                                                             FontSize="13"
+                                                             Padding="12,0"
+                                                             IsChecked="{Binding TabBarMinimized}" />
+                                </glass:GlassButtonGroup>
+                            </Grid>
 
-                                <!-- Overlays Launcher (Dialog, Sheet, PullDown Menu, Popover, Toast) -->
-                                <glass:GlassGroupedSection Header="LIVE OVERLAYS (DIALOG, SHEET, MENU, POPOVER, TOAST)"
-                                                           SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
-                                    <WrapPanel Margin="14,12" ItemSpacing="8" LineSpacing="10">
-                                        <glass:GlassButton Content="Open Dialog" SurfaceStyle="Glass" ButtonStyle="Prominent" MinHeight="40" Click="OnOpenDialogClick" />
-                                        <glass:GlassButton Content="Open Sheet" SurfaceStyle="Glass" ButtonStyle="Tinted" MinHeight="40" Click="OnOpenSheetClick" />
-                                        <glass:GlassButton Content="Show Toast" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" Click="OnShowToastClick" />
+                            <Grid x:Name="ComponentsColumnsGrid"
+                                  ColumnDefinitions="*,22,*"
+                                  RowDefinitions="Auto">
 
-                                        <glass:GlassPullDownButton Label="Menu ▾" glass:GlassTheme.SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40">
-                                            <glass:GlassMenuLabel Header="QUICK ACTIONS" />
-                                            <glass:GlassMenuItem Header="Show Success Toast" InputGesture="⌘1" IsChecked="True" Click="OnMenuToastClick" />
-                                            <glass:GlassMenuItem Header="Toggle Minimize Dock" InputGesture="⌘M" Click="OnToggleTabMinimizeClick" />
-                                            <glass:GlassMenuDivider />
-                                            <glass:GlassMenuItem Header="Open Alert Dialog" IsDestructive="True" Click="OnMenuOpenDialogClick" />
-                                        </glass:GlassPullDownButton>
+                                <!-- Left column: Lifted-Lens Interactive Controls & Buttons -->
+                                <StackPanel x:Name="ComponentsLeftColumn"
+                                            Grid.Column="0"
+                                            Grid.Row="0"
+                                            Spacing="16">
+                                    <!-- Controls Card (Segmented, Switches, Sliders) -->
+                                    <glass:GlassGroupedSection Header="LIFTED-LENS CONTROLS"
+                                                               SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                        <Border Padding="14,12">
+                                            <glass:GlassSegmentedControl SelectedIndex="{Binding SelectedSegment}">
+                                                <glass:GlassSegmentItem Label="Day" />
+                                                <glass:GlassSegmentItem Label="Week" />
+                                                <glass:GlassSegmentItem Label="Month" />
+                                            </glass:GlassSegmentedControl>
+                                        </Border>
 
-                                        <glass:GlassPopover PopoverWidth="260">
-                                            <glass:GlassPopover.TriggerContent>
-                                                <glass:GlassButton Content="Popover" SurfaceStyle="Glass" ButtonStyle="Regular" MinHeight="40" />
-                                            </glass:GlassPopover.TriggerContent>
-                                            <StackPanel Spacing="8" Margin="4">
-                                                <TextBlock Text="Anchored Glass Popover" FontSize="15" FontWeight="SemiBold" />
-                                                <TextBlock Text="Renders on Avalonia's OverlayLayer so it refracts the live scene right behind it."
-                                                           FontSize="12.5"
+                                        <glass:GlassListTile Title="Notifications"
+                                                             Subtitle="Hold or drag switch to refract track">
+                                            <glass:GlassListTile.Trailing>
+                                                <glass:GlassSwitch IsChecked="{Binding NotificationsEnabled}" />
+                                            </glass:GlassListTile.Trailing>
+                                        </glass:GlassListTile>
+
+                                        <glass:GlassListTile Title="Low Power Mode"
+                                                             Subtitle="0 active shaders while resting">
+                                            <glass:GlassListTile.Trailing>
+                                                <glass:GlassSwitch IsChecked="{Binding LowPowerEnabled}" />
+                                            </glass:GlassListTile.Trailing>
+                                        </glass:GlassListTile>
+
+                                        <StackPanel Margin="16,10,16,4" Spacing="2">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="Continuous Slider" FontSize="14" FontWeight="Medium" />
+                                                <TextBlock Grid.Column="1" Text="{Binding ContinuousSliderLabel}" FontSize="13" Opacity="0.72" />
+                                            </Grid>
+                                            <glass:GlassSlider Value="{Binding ContinuousSlider}" />
+                                        </StackPanel>
+
+                                        <StackPanel Margin="16,6,16,10" Spacing="2">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="Stepped Slider (25%)" FontSize="14" FontWeight="Medium" />
+                                                <TextBlock Grid.Column="1" Text="{Binding SteppedSliderLabel}" FontSize="13" Opacity="0.72" />
+                                            </Grid>
+                                            <glass:GlassSlider Value="{Binding SteppedSlider}" Divisions="4" />
+                                        </StackPanel>
+                                    </glass:GlassGroupedSection>
+
+                                    <!-- Buttons, Toggles, Stepper, Pagination, Chips & Badges -->
+                                    <glass:GlassGroupedSection Header="BUTTONS, STEPPER &amp; TAGS"
+                                                               SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                        <WrapPanel Margin="14,12" ItemSpacing="8" LineSpacing="8">
+                                            <glass:GlassButton Content="Regular" ButtonStyle="Regular" MinHeight="38" Padding="13,0" FontSize="13.5" />
+                                            <glass:GlassButton Content="Prominent" ButtonStyle="Prominent" MinHeight="38" Padding="14,0" FontSize="13.5" />
+                                            <glass:GlassButton Content="Tinted" ButtonStyle="Tinted" MinHeight="38" Padding="13,0" FontSize="13.5" />
+                                            <glass:GlassButton Content="Clear" ButtonStyle="Clear" MinHeight="38" Padding="13,0" FontSize="13.5" />
+                                            <glass:GlassToggleButton Content="Toggle" IsChecked="True" MinHeight="38" Padding="13,0" FontSize="13.5" />
+                                            <glass:GlassIconButton Size="38">
+                                                <glass:GlassSymbol Kind="Heart" IconSize="16" />
+                                            </glass:GlassIconButton>
+                                        </WrapPanel>
+
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+                                              Margin="14,10"
+                                              VerticalAlignment="Center">
+                                            <glass:GlassStepper Grid.Column="0" Value="{Binding StepperValue}" Minimum="0" Maximum="20" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding StepperValue, StringFormat='Value: {0:0}'}"
+                                                       FontSize="13"
+                                                       FontWeight="Medium"
+                                                       Margin="12,0,0,0"
+                                                       VerticalAlignment="Center"
+                                                       Opacity="0.82" />
+                                            <glass:GlassPageControl Grid.Column="3" PageCount="5" CurrentPage="{Binding CurrentPage}" />
+                                        </Grid>
+
+                                        <WrapPanel Margin="14,10" ItemSpacing="8" LineSpacing="8">
+                                            <glass:GlassChip Label="G² Optics" IsSelected="True" />
+                                            <glass:GlassChip Label="Metal GPU" IsDeletable="True" />
+                                            <glass:GlassChip Label="Zero-Copy" />
+                                            <glass:GlassBadge Count="9">
+                                                <glass:GlassIconButton Size="38">
+                                                    <glass:GlassSymbol Kind="Mail" IconSize="17" />
+                                                </glass:GlassIconButton>
+                                            </glass:GlassBadge>
+                                            <glass:GlassBadge IsDot="True">
+                                                <glass:GlassIconButton Size="38">
+                                                    <glass:GlassSymbol Kind="Bell" IconSize="17" />
+                                                </glass:GlassIconButton>
+                                            </glass:GlassBadge>
+                                        </WrapPanel>
+                                    </glass:GlassGroupedSection>
+                                </StackPanel>
+
+                                <!-- Right column: Inputs, Disclosure, Progress & Live Overlays -->
+                                <StackPanel x:Name="ComponentsRightColumn"
+                                            Grid.Column="2"
+                                            Grid.Row="0"
+                                            Spacing="16">
+                                    <!-- Inputs -->
+                                    <glass:GlassGroupedSection Header="INPUTS &amp; SEARCH"
+                                                               SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                        <StackPanel Margin="14,12" Spacing="10">
+                                            <glass:GlassSearchBar Height="40" Watermark="Search Liquid Glass components..." />
+                                            <glass:GlassTextField Watermark="Display Name" Text="Avalonia Liquid Glass" ShowClearButton="True" />
+                                            <glass:GlassPasswordField Watermark="API Secret" Text="ios26-optics" />
+                                        </StackPanel>
+                                    </glass:GlassGroupedSection>
+
+                                    <!-- Disclosure & Progress -->
+                                    <glass:GlassGroupedSection Header="DISCLOSURE &amp; PROGRESS"
+                                                               SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                        <glass:GlassDisclosureGroup Header="Optical Engine"
+                                                                    Subtitle="CoreAnimation glassFace · G² curves"
+                                                                    IsExpanded="True">
+                                            <StackPanel Margin="16,8,16,14" Spacing="12">
+                                                <TextBlock Text="All 29 components adapt automatically to Light/Dark and Glass/Solid contexts while lifted lenses retain full Snell refraction."
+                                                           FontSize="13"
                                                            Opacity="0.82"
                                                            TextWrapping="Wrap" />
+                                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                                      ColumnSpacing="14"
+                                                      VerticalAlignment="Center">
+                                                    <glass:GlassProgressIndicator Grid.Column="0"
+                                                                                  Variant="Circular"
+                                                                                  Value="{Binding ContinuousSlider}"
+                                                                                  Width="26"
+                                                                                  Height="26" />
+                                                    <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <TextBlock Text="Refraction Fidelity" FontSize="12" FontWeight="Medium" Opacity="0.82" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding ContinuousSliderLabel}" FontSize="12" Opacity="0.72" />
+                                                        </Grid>
+                                                        <glass:GlassProgressIndicator Variant="Linear" Value="{Binding ContinuousSlider}" />
+                                                    </StackPanel>
+                                                    <glass:GlassProgressIndicator Grid.Column="2"
+                                                                                  Variant="Circular"
+                                                                                  Value="{Binding SteppedSlider}"
+                                                                                  Width="26"
+                                                                                  Height="26" />
+                                                </Grid>
                                             </StackPanel>
-                                        </glass:GlassPopover>
-                                    </WrapPanel>
-                                </glass:GlassGroupedSection>
+                                        </glass:GlassDisclosureGroup>
+                                    </glass:GlassGroupedSection>
 
-                                <!-- Mode switches for Components Gallery -->
-                                <glass:GlassButtonGroup HorizontalAlignment="Left">
-                                    <glass:GlassToggleButton Content="Light Mode" IsChecked="{Binding ComponentsLightMode}" />
-                                    <glass:GlassToggleButton Content="Solid Cards" IsChecked="{Binding ComponentsSolidCards}" />
-                                    <glass:GlassToggleButton Content="Minimize Tab Bar" IsChecked="{Binding TabBarMinimized}" />
-                                </glass:GlassButtonGroup>
-                            </StackPanel>
-                        </Grid>
+                                    <!-- Overlays Launcher (Dialog, Sheet, Toast, Menu, Popover) -->
+                                    <glass:GlassGroupedSection Header="LIVE OVERLAYS"
+                                                               SurfaceStyle="{Binding ComponentsCardSurfaceStyle}">
+                                        <WrapPanel Margin="14,12" ItemSpacing="8" LineSpacing="8">
+                                            <glass:GlassButton Content="Dialog" ButtonStyle="Prominent" MinHeight="38" Padding="14,0" FontSize="13.5" Click="OnOpenDialogClick" />
+                                            <glass:GlassButton Content="Sheet" ButtonStyle="Tinted" MinHeight="38" Padding="14,0" FontSize="13.5" Click="OnOpenSheetClick" />
+                                            <glass:GlassButton Content="Toast" ButtonStyle="Regular" MinHeight="38" Padding="14,0" FontSize="13.5" Click="OnShowToastClick" />
+
+                                            <glass:GlassPullDownButton Label="Menu ▾" ButtonStyle="Regular" MinHeight="38">
+                                                <glass:GlassMenuLabel Header="QUICK ACTIONS" />
+                                                <glass:GlassMenuItem Header="Show Success Toast" InputGesture="⌘1" IsChecked="True" Click="OnMenuToastClick" />
+                                                <glass:GlassMenuItem Header="Toggle Compact Dock" InputGesture="⌘M" Click="OnToggleTabMinimizeClick" />
+                                                <glass:GlassMenuDivider />
+                                                <glass:GlassMenuItem Header="Open Alert Dialog" IsDestructive="True" Click="OnMenuOpenDialogClick" />
+                                            </glass:GlassPullDownButton>
+
+                                            <glass:GlassPopover PopoverWidth="260">
+                                                <glass:GlassPopover.TriggerContent>
+                                                    <glass:GlassButton Content="Popover" ButtonStyle="Regular" MinHeight="38" Padding="14,0" FontSize="13.5" />
+                                                </glass:GlassPopover.TriggerContent>
+                                                <StackPanel Spacing="8" Margin="4">
+                                                    <TextBlock Text="Anchored Glass Popover" FontSize="15" FontWeight="SemiBold" />
+                                                    <TextBlock Text="Renders on Avalonia's OverlayLayer so it refracts the live scene right behind it."
+                                                               FontSize="12.5"
+                                                               Opacity="0.82"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </glass:GlassPopover>
+                                        </WrapPanel>
+
+                                        <glass:GlassListTile Title="Interactive Overlay Layer"
+                                                             Subtitle="Tap any action above or press Escape to dismiss">
+                                            <glass:GlassListTile.Trailing>
+                                                <TextBlock Text="Esc" FontSize="12" FontWeight="SemiBold" Opacity="0.58" />
+                                            </glass:GlassListTile.Trailing>
+                                        </glass:GlassListTile>
+                                    </glass:GlassGroupedSection>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
                     </ScrollViewer>
 
-                    <!-- Floating Bottom GlassTabBar with detached (+) orb & draggable lifted lens -->
+                    <!-- Floating Bottom GlassTabBar centered cleanly with detached (+) orb & draggable lifted lens -->
                     <glass:GlassScaffold.BottomBar>
-                        <glass:GlassTabBar HorizontalAlignment="Right"
+                        <glass:GlassTabBar HorizontalAlignment="Center"
+                                           BarHeight="60"
                                            SelectedIndex="{Binding SelectedNavTab}"
                                            IsMinimized="{Binding TabBarMinimized}"
                                            ExtraButtonClick="OnMenuToastClick">
@@ -551,7 +641,7 @@
                                               ActionClicked="OnToastDismissClick"
                                               AutoDismissDuration="0:0:3.5"
                                               Placement="Top"
-                                              Margin="0,72,0,0" />
+                                              Margin="0,66,0,0" />
 
                             <glass:GlassDialog IsOpen="{Binding IsDialogOpen}"
                                                Title="Reset Component States?"
@@ -860,8 +950,9 @@
                            VerticalAlignment="Top"
                            Margin="18,14,18,0">
             <Grid>
-                <!-- Brand pill (top-left) -->
-                <glass:GlassChromeSurface HorizontalAlignment="Left"
+                <!-- Brand pill (top-left, hidden gracefully on narrow viewports to avoid collision) -->
+                <glass:GlassChromeSurface x:Name="BrandPill"
+                                          HorizontalAlignment="Left"
                                           VerticalAlignment="Center"
                                           CornerRadius="23"
                                           Padding="15,10">
@@ -921,7 +1012,8 @@
         <ThemeVariantScope RequestedThemeVariant="{Binding ChromeThemeVariant}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Bottom"
-                           Margin="18,0,0,18">
+                           Margin="18,0,0,18"
+                           IsVisible="{Binding ShowBottomBackdropBar}">
             <glass:GlassToolbar MinHeight="46"
                                 Padding="8,5"
                                 Spacing="7"

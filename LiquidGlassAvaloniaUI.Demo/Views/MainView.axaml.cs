@@ -41,6 +41,74 @@ public partial class MainView : UserControl
         _lastGlassDraws = LiquidGlassDiagnostics.Snapshot.GlassDraws;
         _lastFpsTime = _fpsWatch.Elapsed.TotalSeconds;
         _telemetryTimer.Start();
+        UpdateResponsiveLayout(Bounds.Width);
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        UpdateResponsiveLayout(e.NewSize.Width);
+    }
+
+    private void UpdateResponsiveLayout(double width)
+    {
+        if (width <= 0)
+            return;
+
+        if (this.FindControl<Control>("BrandPill") is { } brandPill)
+            brandPill.IsVisible = width >= 920;
+
+        bool stackHeader = width < 780;
+        if (this.FindControl<Grid>("ComponentsHeaderGrid") is { } headerGrid
+            && this.FindControl<Control>("ComponentsHeaderTitle") is { } headerTitle
+            && this.FindControl<Control>("ComponentsAppearanceBar") is { } appearanceBar)
+        {
+            if (stackHeader)
+            {
+                headerGrid.ColumnDefinitions = ColumnDefinitions.Parse("*");
+                headerGrid.RowDefinitions = RowDefinitions.Parse("Auto,10,Auto");
+                Grid.SetColumn(headerTitle, 0);
+                Grid.SetRow(headerTitle, 0);
+                Grid.SetColumn(appearanceBar, 0);
+                Grid.SetRow(appearanceBar, 2);
+                appearanceBar.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+            }
+            else
+            {
+                headerGrid.ColumnDefinitions = ColumnDefinitions.Parse("*,Auto");
+                headerGrid.RowDefinitions = RowDefinitions.Parse("Auto");
+                Grid.SetColumn(headerTitle, 0);
+                Grid.SetRow(headerTitle, 0);
+                Grid.SetColumn(appearanceBar, 1);
+                Grid.SetRow(appearanceBar, 0);
+                appearanceBar.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
+            }
+        }
+
+        bool narrow = width < 880;
+        if (this.FindControl<Grid>("ComponentsColumnsGrid") is { } colsGrid
+            && this.FindControl<Control>("ComponentsLeftColumn") is { } leftCol
+            && this.FindControl<Control>("ComponentsRightColumn") is { } rightCol)
+        {
+            if (narrow)
+            {
+                colsGrid.ColumnDefinitions = ColumnDefinitions.Parse("*");
+                colsGrid.RowDefinitions = RowDefinitions.Parse("Auto,16,Auto");
+                Grid.SetColumn(leftCol, 0);
+                Grid.SetRow(leftCol, 0);
+                Grid.SetColumn(rightCol, 0);
+                Grid.SetRow(rightCol, 2);
+            }
+            else
+            {
+                colsGrid.ColumnDefinitions = ColumnDefinitions.Parse("*,22,*");
+                colsGrid.RowDefinitions = RowDefinitions.Parse("Auto");
+                Grid.SetColumn(leftCol, 0);
+                Grid.SetRow(leftCol, 0);
+                Grid.SetColumn(rightCol, 2);
+                Grid.SetRow(rightCol, 0);
+            }
+        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -168,6 +236,12 @@ public partial class MainView : UserControl
     {
         if (ViewModel is { } vm)
             vm.TabBarMinimized = !vm.TabBarMinimized;
+    }
+
+    private void OnCycleBackdropClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+            vm.CycleBackdrop();
     }
 
     private void OnDialogResetClicked(object? sender, EventArgs e)

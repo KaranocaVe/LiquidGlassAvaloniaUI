@@ -82,7 +82,7 @@ public sealed class StudioViewModel : INotifyPropertyChanged
 
     // Components Gallery interactive state
     private bool _componentsLightMode;
-    private bool _componentsSolidCards = true;
+    private bool _componentsSolidCards;
     private bool _notificationsEnabled = true;
     private bool _lowPowerEnabled;
     private double _continuousSlider = 0.52;
@@ -124,6 +124,8 @@ public sealed class StudioViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsShowcaseTab));
                 OnPropertyChanged(nameof(IsPresetsTab));
                 OnPropertyChanged(nameof(ChromeThemeVariant));
+                OnPropertyChanged(nameof(ShowBackdropTypography));
+                OnPropertyChanged(nameof(ShowBottomBackdropBar));
             }
         }
     }
@@ -152,11 +154,18 @@ public sealed class StudioViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _componentsLightMode, value))
             {
+                OnPropertyChanged(nameof(ComponentsDarkMode));
                 OnPropertyChanged(nameof(ComponentsThemeVariant));
                 OnPropertyChanged(nameof(ChromeThemeVariant));
+                OnPropertyChanged(nameof(ComponentsIsDarkGlass));
+                OnPropertyChanged(nameof(ComponentsIsDarkSolid));
+                OnPropertyChanged(nameof(ComponentsIsLightGlass));
+                OnPropertyChanged(nameof(ComponentsIsLightSolid));
             }
         }
     }
+
+    public bool ComponentsDarkMode => !_componentsLightMode;
 
     public Avalonia.Styling.ThemeVariant ComponentsThemeVariant =>
         _componentsLightMode ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
@@ -172,12 +181,45 @@ public sealed class StudioViewModel : INotifyPropertyChanged
         set
         {
             if (SetField(ref _componentsSolidCards, value))
+            {
                 OnPropertyChanged(nameof(ComponentsCardSurfaceStyle));
+                OnPropertyChanged(nameof(ComponentsIsDarkGlass));
+                OnPropertyChanged(nameof(ComponentsIsDarkSolid));
+                OnPropertyChanged(nameof(ComponentsIsLightGlass));
+                OnPropertyChanged(nameof(ComponentsIsLightSolid));
+            }
         }
     }
 
     public GlassSurfaceStyle ComponentsCardSurfaceStyle =>
         _componentsSolidCards ? GlassSurfaceStyle.Solid : GlassSurfaceStyle.Glass;
+
+    public bool ComponentsIsDarkGlass => !_componentsLightMode && !_componentsSolidCards;
+    public bool ComponentsIsDarkSolid => !_componentsLightMode && _componentsSolidCards;
+    public bool ComponentsIsLightGlass => _componentsLightMode && !_componentsSolidCards;
+    public bool ComponentsIsLightSolid => _componentsLightMode && _componentsSolidCards;
+
+    public bool ShowBackdropTypography => _showTypography && _activeTab != StudioTab.Components;
+    public bool ShowBottomBackdropBar => _activeTab != StudioTab.Components;
+
+    public string ActiveBackdropLabel => _activeBackdrop switch
+    {
+        StudioBackdrop.Tahoe => "Tahoe",
+        StudioBackdrop.Sunburst => "Sunburst",
+        StudioBackdrop.CloudLily => "Lily",
+        StudioBackdrop.HalfSplit => "Split",
+        _ => "Stripes"
+    };
+
+    public void CycleBackdrop()
+    {
+        ActiveBackdrop = _activeBackdrop switch
+        {
+            StudioBackdrop.Tahoe => StudioBackdrop.Sunburst,
+            StudioBackdrop.Sunburst => StudioBackdrop.CloudLily,
+            _ => StudioBackdrop.Tahoe
+        };
+    }
 
     public bool NotificationsEnabled
     {
@@ -288,6 +330,7 @@ public sealed class StudioViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsBackdropCloudLily));
                 OnPropertyChanged(nameof(IsBackdropHalfSplit));
                 OnPropertyChanged(nameof(IsBackdropOpticalStripes));
+                OnPropertyChanged(nameof(ActiveBackdropLabel));
             }
         }
     }
@@ -311,7 +354,11 @@ public sealed class StudioViewModel : INotifyPropertyChanged
     public bool ShowTypography
     {
         get => _showTypography;
-        set => SetField(ref _showTypography, value);
+        set
+        {
+            if (SetField(ref _showTypography, value))
+                OnPropertyChanged(nameof(ShowBackdropTypography));
+        }
     }
 
     public bool IsInspectorOpen

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* **components:** overhaul LiquidGlassChrome optics and adaptive styling across component library ([48b1068](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/48b1068049281384ee45a627ab2670bcbb932c5a))
+* **demo:** redesign Components Gallery with Glass default and responsive narrow-viewport layout ([f84a1ad](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/f84a1add2cb455f990bafb995477701b730018c0))
+
+
+### Bug Fixes
+
+* **chrome:** normalize G2 SDF unit-radius coordinates, capsule endcaps, and concentric showcase bezels ([da047a7](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/commit/da047a725d34bb7a312d7fd42ad7121a689a3180))
+
 ## [1.1.0](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI/compare/v1.0.0...v1.1.0) (2026-12-14)
 
 
